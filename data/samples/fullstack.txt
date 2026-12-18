@@ -1,0 +1,4 @@
+Full-stack Developer
+Own product features, from browser interactions to data storage.
+Required: TypeScript, React, Node.js, PostgreSQL, REST APIs, Git, Docker and Redis.
+Preferred skills: GraphQL, Next.js, Jest and AWS.

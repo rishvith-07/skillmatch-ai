@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
-from app.api import accounts, documents
+from app.api import accounts, analyses, documents
 from app.core.config import Settings
 from app.core.database import build_engine
 from app.models import Base
@@ -50,6 +50,7 @@ def create_app(config: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.include_router(accounts.router)
     app.include_router(documents.router)
+    app.include_router(analyses.router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,

@@ -4,6 +4,14 @@ from app.nlp.skills import Document, Mention
 from pydantic import BaseModel
 
 PROJECTS = {
+    "Data pipelines": "Ingest a daily public weather file, validate its schema and store the clean rows. Demonstrate a safe retry on a duplicate day.",
+    "Spark": "Aggregate an open trip dataset with local PySpark. Compare partition counts and check the totals against a small hand-worked sample.",
+    "Airflow": "Schedule a local workflow for extraction, validation and loading. Make a task fail, rerun it and document the recovery.",
+    "Kafka": "Stream fictional order events between a producer and consumer. Show how duplicate events are detected.",
+    "Redis": "Cache a frequently read API response. Measure cache hits and confirm that updates invalidate stale entries.",
+    "Node.js": "Write a small HTTP service that reads a stream of events. Add request limits and automated tests for invalid input.",
+    "Jest": "Test a shopping cart reducer. Cover a duplicate product, an empty basket and a bad quantity.",
+    "FastAPI": "Create a typed catalog endpoint with pagination and error responses. Write an integration test and review the OpenAPI schema.",
     "Docker": "Package a small API with a health check and a reproducible container build. Document its image size and startup time.",
     "Kubernetes": "Deploy a toy service on a local cluster. Add readiness checks, roll out a change and record a rollback.",
     "AWS": "Use a local AWS emulator to process a sample file from a storage bucket. Test failures and document access rules.",
@@ -35,6 +43,18 @@ CATEGORY_PROJECT = {
 }
 
 
+COACHING = {
+    "Languages": "Explain one choice in your code, such as the data structure you used, and how you checked the result.",
+    "Frontend": "Show how a user interacts with your implementation. Include a screenshot and a reproducible UI test.",
+    "Backend": "Describe the contract your service exposes and one edge case it handles. Link to the implementation if it is public.",
+    "Mobile": "Explain which device or emulator you used and how you checked the behavior when connectivity changes.",
+    "Data": "Show where the data came from, how you transformed it and how you verified the output.",
+    "AI & ML": "Document the input, a simple baseline and an error case. Only cite measurements from a held-out set.",
+    "Cloud & DevOps": "Record the setup and recovery steps. Separate local practice from any production responsibilities you have held.",
+    "Engineering": "Give a concrete example of a change you made and the check you ran to verify it.",
+}
+
+
 class Advice(BaseModel):
     title: str
     text: str
@@ -51,13 +71,22 @@ def recommend(resume: Document, job: Document) -> list[Advice]:
     advice = []
     missing = [m for key, m in job.skills.items() if key not in resume.skills]
     missing.sort(key=lambda m: m.importance != "required")
-    for m in missing[:5]:
+    for index, m in enumerate(missing[:5]):
+        related = next(
+            (name for name, item in resume.skills.items() if item.category == m.category), None
+        )
+        if index == 0 and related:
+            guidance = f"Your resume mentions {related}. Extend a project using {related} to practise {m.name} and document what you changed."
+        elif index and m.category in {p.category for p in missing[:index]}:
+            guidance = f"Try combining {m.name} with {missing[index - 1].name} in one project. Explain the role of each tool and the result."
+        else:
+            guidance = COACHING[m.category]
         advice.append(
             Advice(
                 title=f"Build evidence for {m.name}",
                 skill=m.name,
                 priority=m.importance,
-                text=f"The posting lists {m.name} as {m.importance}. If you already use it, describe a specific task and outcome. Otherwise, practise first and label the work as a project.",
+                text=guidance,
                 project=project(m),
             )
         )
