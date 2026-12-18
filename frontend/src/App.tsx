@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Loader, NotFound } from './components/Common'
+import { sessionChannel } from './services/api'
 import Landing from './pages/Landing'
 import Methodology from './pages/Methodology'
 import './styles/common.css'
@@ -43,11 +44,20 @@ function NavigationEvents() {
   const client = useQueryClient()
   useEffect(() => {
     const expire = () => {
+      void client.cancelQueries({ queryKey: ['session'] })
       client.removeQueries({ queryKey: ['account'] })
       client.setQueryData(['session'], null)
     }
+    const sync = (event: MessageEvent) => {
+      if (event.data === 'logout') expire()
+      else if (event.data === 'refresh') void client.invalidateQueries({ queryKey: ['session'] })
+    }
+    sessionChannel?.addEventListener('message', sync)
     window.addEventListener('session-expired', expire)
-    return () => window.removeEventListener('session-expired', expire)
+    return () => {
+      sessionChannel?.removeEventListener('message', sync)
+      window.removeEventListener('session-expired', expire)
+    }
   }, [client])
   useEffect(() => {
     const label =

@@ -57,13 +57,16 @@ def normalize(text: str) -> str:
     )
 
 
-def sections(text: str):
+def sections(text: str, *, job: bool = False):
     section = "Overview"
     for line in text.splitlines():
-        line = line.strip(" \t•-*#")
+        # Hash signs can start a Markdown heading or end a skill such as C#.
+        line = line.lstrip(" \t•-*#").rstrip(" \t•-*")
         if match := SECTION.match(line):
             section = SECTION_MAP[match.group(1).casefold()]
-            line = line[match.end() :].lstrip()
+            # "Qualifications" resets job priority after a preferred section.
+            if not (job and match.group(1).casefold() == "qualifications"):
+                line = line[match.end() :].lstrip()
         if line:
             yield section, line
 

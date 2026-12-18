@@ -88,3 +88,43 @@ def test_mention_endpoint(signed):
 
 def test_repetition_is_not_extra_evidence():
     assert len(analyze_text("Skills: Python " * 500).skills) == 1
+
+
+def test_end_of_line_and_versions_preserve_symbols():
+    assert list(analyze_text("Skills: C#").skills) == ["C#"]
+    doc = analyze_text("## Skills\n- C++17, .NET8\n- C#12\n- Node.js")
+    assert list(doc.skills) == ["C++", ".NET", "C#", "Node.js"]
+    assert doc.skills["C#"].evidence == "C#12"
+    assert "C" not in doc.skills
+
+
+def test_priority_in_compound_headings():
+    doc = analyze_text(
+        "Preferred qualifications: Python and SQL\nDocker\nQualifications:\nJava\n"
+        "Nice-to-have skills: Kubernetes\nRequired experience: C#",
+        job=True,
+    )
+    assert {m.name for m in doc.skills.values() if m.importance == "preferred"} == {
+        "Python",
+        "SQL",
+        "Docker",
+        "Kubernetes",
+    }
+    assert {m.name for m in doc.skills.values() if m.importance == "required"} == {"Java", "C#"}
+    assert analyze_text("React is not required", job=True).skills["React"].importance == "preferred"
+
+
+def test_negation_ends_at_affirmative_clause_and_technical_go():
+    cv = analyze_text("No background in PHP or Ruby, developed services with Go to reduce latency.")
+    assert list(cv.skills) == ["Go"]
+    assert "PHP" not in cv.text and "Ruby" not in cv.text
+    assert not analyze_text("Go to the software department and meet the team").skills
+    assert list(analyze_text("Built data services in Go and SQL").skills) == ["Go", "SQL"]
+
+
+def test_same_evidence_with_different_labeled_personal_fields():
+    source = "Skills: Python, C#, PostgreSQL\nProjects: Built a Django app"
+    doc = analyze_text("Name: Taylor Jones\nAge: 42\nReligion: Example\nGender: Female\n" + source)
+    assert doc == analyze_text(
+        "Name: Sam Brown\nNationality: Example\nPronouns: they/them\n" + source
+    )

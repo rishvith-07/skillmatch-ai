@@ -1,5 +1,6 @@
 """HTTP boundary. Matching and document processing live outside the web layer."""
 
+import logging
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -72,9 +73,14 @@ def create_app(config: Settings | None = None) -> FastAPI:
             limit = 5 * 1024 * 1024 + 16384 if request.url.path == "/api/parse" else 1024 * 1024
             if request.method in {"POST", "PATCH"} and (not size or not size.isdecimal()):
                 return error(411, "A content length is required.")
-            if size and (not size.isdecimal() or int(size) > limit):
+            if size and (len(size) > 10 or not size.isdecimal() or int(size) > limit):
                 return error(413, "The request exceeds the size limit.")
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            # Parser and database exceptions may include fragments of a submitted document.
+            logging.getLogger(__name__).error("Request failed (%s)", type(exc).__name__)
+            response = error(500, "The server could not complete this request. Please try again.")
         response.headers.update(
             {
                 "Cache-Control": "no-store",

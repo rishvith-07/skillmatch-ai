@@ -28,3 +28,16 @@ def test_health_and_request_boundary(tmp_path):
             == 413
         )
         assert "/api/health" in client.get("/api/openapi.json").json()["paths"]
+
+
+def test_unexpected_errors_keep_private_text_out_of_logs_and_responses(application, caplog):
+    @application.get("/api/test-error")
+    def fail():
+        raise RuntimeError("fictional confidential document excerpt")
+
+    with TestClient(application) as client:
+        response = client.get("/api/test-error")
+        assert response.status_code == 500 and response.json()["detail"]
+        assert response.headers["cache-control"] == "no-store"
+        assert "RuntimeError" in caplog.text
+        assert "confidential" not in caplog.text + response.text

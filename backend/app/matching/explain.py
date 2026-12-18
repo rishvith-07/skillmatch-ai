@@ -75,10 +75,13 @@ def recommend(resume: Document, job: Document) -> list[Advice]:
         related = next(
             (name for name, item in resume.skills.items() if item.category == m.category), None
         )
+        previous = next(
+            (p.name for p in reversed(missing[:index]) if p.category == m.category), None
+        )
         if index == 0 and related:
             guidance = f"Your resume mentions {related}. Extend a project using {related} to practise {m.name} and document what you changed."
-        elif index and m.category in {p.category for p in missing[:index]}:
-            guidance = f"Try combining {m.name} with {missing[index - 1].name} in one project. Explain the role of each tool and the result."
+        elif previous:
+            guidance = f"Try combining {m.name} with {previous} in one project. Explain the role of each tool and the result."
         else:
             guidance = COACHING[m.category]
         advice.append(

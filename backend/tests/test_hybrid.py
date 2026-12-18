@@ -54,3 +54,14 @@ def test_batch_reuses_resume_and_hides_evidence():
     assert all(x.evidence is None and x.job_evidence is None for x in results[0].skills)
     assert results[0].semantic_model is None and results[0].warnings
     assert results[0].components["semantic"].score is None
+
+
+def test_project_pairing_picks_a_related_skill_across_interleaved_categories():
+    result = explain(
+        analyze_text("Skills: SQL, Git"),
+        analyze_text("Required: React, Python, CSS", job=True),
+        0.3,
+        0.4,
+    )
+    css = next(advice for advice in result.recommendations if advice.skill == "CSS")
+    assert "React" in css.text and "Python" not in css.text

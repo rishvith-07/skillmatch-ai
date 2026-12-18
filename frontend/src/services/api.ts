@@ -2,6 +2,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import type { Account, Benchmark, Demo, Saved, HistoryData } from '../types'
 
+// Exchange session changes between tabs without transmitting account or document data.
+export const sessionChannel =
+  typeof window.BroadcastChannel === 'function' ? new BroadcastChannel('skillmatch-session') : null
+
 export class RequestError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -82,6 +86,7 @@ export function useLogout() {
   const navigate = useNavigate()
   return async () => {
     await api('/auth/logout', 'POST', {})
+    sessionChannel?.postMessage('logout')
     client.clear()
     client.setQueryData(['session'], null)
     navigate('/login', { replace: true })

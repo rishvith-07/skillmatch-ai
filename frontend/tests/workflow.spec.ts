@@ -64,6 +64,24 @@ test('landing demo switches roles, exposes the sources and navigates to the meth
   expect(errors).toEqual([])
 })
 
+test('logout closes a second workspace and clears its unsaved resume', async ({ page, context }) => {
+  const email = randomUUID() + '@example.com'
+  await page.goto('/register')
+  await register(page, email)
+  const other = await context.newPage()
+  await other.goto('/analyze')
+  await other.getByRole('button', { name: 'Paste text' }).click()
+  const textarea = other.getByLabel('Resume text', { exact: true })
+  await textarea.fill('Private draft for this test only')
+  await logout(page)
+  await expect(other).toHaveURL(/\/login$/)
+  await login(page, email)
+  await expect(other).toHaveURL(/\/analyze$/)
+  await other.getByRole('button', { name: 'Paste text' }).click()
+  await expect(textarea).toHaveValue('')
+  await other.close()
+})
+
 test('account, upload, evidence, ranking, history, PDF, settings and protected routes', async ({
   page,
 }) => {

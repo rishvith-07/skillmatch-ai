@@ -8,7 +8,7 @@ import { Brand, ThemeButton } from '../components/Brand'
 import { Alert, Loader, ScoreRing, Tag } from '../components/Common'
 import { Field } from '../components/Fields'
 import { Waves } from '../components/Waves'
-import { api, message, useDemo, useSession } from '../services/api'
+import { api, message, sessionChannel, useDemo, useSession } from '../services/api'
 import type { Account } from '../types'
 import '../styles/auth.css'
 
@@ -111,6 +111,7 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
       await client.cancelQueries({ queryKey: ['session'] })
       client.removeQueries({ queryKey: ['account'] })
       client.setQueryData(['session'], data)
+      sessionChannel?.postMessage('refresh')
       navigate(destination, { replace: true })
     } catch (error) {
       setError('root', { message: message(error) })

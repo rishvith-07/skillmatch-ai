@@ -17,7 +17,7 @@ import { ThemeButton } from '../components/Brand'
 import { Alert } from '../components/Common'
 import { Field } from '../components/Fields'
 import { ConfirmDelete, PageHeading } from '../components/WorkUI'
-import { api, displayDate, message } from '../services/api'
+import { api, displayDate, message, sessionChannel } from '../services/api'
 import { useWorkspace } from '../services/workspace'
 import type { Account } from '../types'
 import '../styles/settings.css'
@@ -64,6 +64,7 @@ function ProfileForm() {
     try {
       const updated = await api<Account>('/profile', 'PATCH', values)
       updateAccount(updated)
+      sessionChannel?.postMessage('refresh')
       reset({ name: updated.name, email: updated.email, save_evidence: updated.save_evidence })
       show(true)
     } catch (err) {

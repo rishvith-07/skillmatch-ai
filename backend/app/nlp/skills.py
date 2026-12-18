@@ -29,7 +29,7 @@ CATEGORIES, ALIASES = taxonomy()
 SKILLS = re.compile(
     r"(?<![\w+#])(?:"
     + "|".join(map(re.escape, sorted(ALIASES, key=len, reverse=True)))
-    + r")(?![\w+#])",
+    + r")(?:(?![\w+#])|(?<=C\+\+)(?=\d{2}\b)|(?<=C#)(?=\d{1,2}\b)|(?<=\.NET)(?=\d{1,2}\b))",
     re.I,
 )
 REQUIRED = re.compile(
@@ -40,11 +40,20 @@ PREFERRED = re.compile(
     r"\b(?:preferred|desirable|optional|nice[- ]to[- ]haves?|bonus|a plus|an advantage|good to have|ideally|not required|would be great|a bonus|extra credit)\b",
     re.I,
 )
+PRIORITY_CUE = re.compile(
+    rf"(?P<preferred>{PREFERRED.pattern})(?:\s+(?:qualifications|requirements?))?"
+    rf"|(?P<required>{REQUIRED.pattern})",
+    re.I,
+)
 NEGATED = re.compile(
     r"\b(?:no|never|without|lack(?:s|ing)?|unfamiliar with|not (?!only\b)|haven't|have not|do not|don't|no hands-on|no prior|yet to)\b",
     re.I,
 )
 BREAK = re.compile(r"(?i)(?:[;•]|\.\s+|\s+(?:but|however|although|while)\s+)")
+RESUME_AFFIRMATIVE = re.compile(
+    r",\s+(?=(?:I\s+)?(?:built|created|developed|implemented|used|wrote|deployed|proficient in|experienced in)\b)",
+    re.I,
+)
 TECH_CONTEXT = re.compile(
     r"(?i)\b(?:proficien\w*|knowledge|experience|engineer\w*|coding|languages?|systems?|program\w*|skills?|developer|embedded|software|firmware|compiler|statistics|data|wrote|using|models?|pipelines?|algorithms?|built|written|services?|backend|apis?|projects?|required|preferred|technologies|stack|code|scripts?)\b"
 )
@@ -77,27 +86,32 @@ def plausible(alias: str, line: str, section: str, start: int) -> bool:
     lower = alias.lower()
     if lower not in {"c", "r", "go", "ai", "ml", "ts", "js", "rag", "iac"}:
         return True
-    nearby = line[max(0, start - 90) : start + 90]
+    before = line[max(0, start - 90) : start]
+    nearby = before + line[start : start + 90]
     context = (
         section == "Skills" or TECH_CONTEXT.search(nearby) or len(list(SKILLS.finditer(nearby))) > 1
     )
     if lower in {"c", "r", "go"}:
         if lower == "go" and alias != "Go" and alias != "GO" and section != "Skills":
             return False
-        if lower == "go" and re.match(
-            r"\s+(?:to|on|with|into|live|beyond|the|through|above|from|out|for|ahead|further)\b",
-            line[start + 2 :],
-            re.I,
+        if (
+            lower == "go"
+            and not re.search(r"(?i)\b(?:with|using|in|learned|including)\s+$", before)
+            and re.match(
+                r"\s+(?:to|on|with|into|live|beyond|the|through|above|from|out|for|ahead|further)\b",
+                line[start + 2 : start + 36],
+                re.I,
+            )
         ):
             return False
         if lower in {"c", "r"} and re.search(
             r"(?i)\b(grade|vitamin|hepatitis|option|level|class|section|category|drive|plan|series)\s*$",
-            line[:start],
+            before,
         ):
             return False
-        return bool(context or line.strip() == alias or re.search(r"[,/|]", line))
+        return bool(context or line.strip() == alias or re.search(r"[,/|]", nearby))
     if lower in {"ai", "ml", "ts", "js", "rag", "iac"}:
-        if lower == "ml" and re.search(r"\d\s*$", line[:start]):
+        if lower == "ml" and re.search(r"\d\s*$", before):
             return False
         return bool(alias.isupper() or section == "Skills" or context)
     return True
@@ -127,13 +141,9 @@ def priority(clause: str, start: int, end: int, default: str) -> str:
     if REQUIRED.match(tail):
         return "required"
     before = clause[max(0, start - 160) : start]
-    cues = [
-        (m.start(), value)
-        for pattern, value in ((PREFERRED, "preferred"), (REQUIRED, "required"))
-        for m in pattern.finditer(before)
-    ]
+    cues = list(PRIORITY_CUE.finditer(before))
     if cues:
-        return max(cues)[1]
+        return "preferred" if cues[-1]["preferred"] else "required"
     if (
         PREFERRED.search(suffix)
         and not REQUIRED.search(suffix)
@@ -148,7 +158,7 @@ def analyze_text(raw: str, job: bool = False) -> Document:
     found: dict[str, Mention] = {}
     seen_sections, clean = [], []
     default = "required"
-    for i, (section, line) in enumerate(sections(text)):
+    for i, (section, line) in enumerate(sections(text, job=job)):
         if (
             i == 0
             and not job
@@ -160,6 +170,8 @@ def analyze_text(raw: str, job: bool = False) -> Document:
             seen_sections.append(section)
         if job and (header := DIRECTIVE.match(line)):
             default = "preferred" if PREFERRED.search(header.group()) else "required"
+        if not job and NEGATED.search(line):
+            line = RESUME_AFFIRMATIVE.sub("; ", line)
         for clause in BREAK.split(line):
             if not clause.strip():
                 continue

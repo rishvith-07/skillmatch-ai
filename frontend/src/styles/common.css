@@ -125,6 +125,9 @@
   letter-spacing: -0.065em;
   font-weight: 660;
 }
+.score-ring .fractional {
+  font-size: 21cqw;
+}
 .score-ring small {
   font-size: 0.64em;
   margin-left: 2px;

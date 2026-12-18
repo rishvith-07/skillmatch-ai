@@ -134,7 +134,7 @@ export function ScoreRing({
       className="score-ring"
       style={{ width: diameter }}
       role="img"
-      aria-label={label + ' ' + percent(score, 1)}
+      aria-label={label + ' ' + percent(value, 1)}
     >
       <svg viewBox="0 0 164 164" aria-hidden="true">
         <defs>
@@ -161,8 +161,8 @@ export function ScoreRing({
         />
       </svg>
       <div>
-        <strong>
-          {Math.round(value)}
+        <strong className={Number.isInteger(value) ? undefined : 'fractional'}>
+          {Number(value.toFixed(1))}
           <small>%</small>
         </strong>
         <span>{label}</span>
