@@ -1,18 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Moon, Sun } from 'lucide-react'
+import { ChevronsUpDown, Monitor, Moon, Sun } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
+import { setTheme, type Appearance } from '../services/theme'
 
 export function Brand({ to = '/', onClick }: { to?: string; onClick?: () => void }) {
   return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className="brand inline-flex items-center gap-2 text-[22px] font-[680] tracking-[-.05em]"
-      aria-label="SkillMatch AI home"
-    >
+    <Link to={to} onClick={onClick} className="brand" aria-label="SkillMatch AI home">
       <img width={36} height={36} alt="" src="/mark.svg" />
       <span>
-        SkillMatch <span className="text-[var(--accent)]">AI</span>
+        SkillMatch <b>AI</b>
       </span>
     </Link>
   )
@@ -23,29 +19,34 @@ function subscribe(callback: () => void) {
   return () => window.removeEventListener('theme-change', callback)
 }
 
+const options = { system: Monitor, light: Sun, dark: Moon }
 export function ThemeButton({ label = false }: { label?: boolean }) {
-  const dark = useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === 'dark')
-  function toggle() {
-    const value = dark ? 'light' : 'dark'
-    document.documentElement.dataset.theme = value
-    window.dispatchEvent(new Event('theme-change'))
-    try {
-      localStorage.setItem('skillmatch-theme', value)
-    } catch {
-      /* Private browsing can disable storage. */
-    }
-  }
-  const title = 'Switch to ' + (dark ? 'light' : 'dark') + ' mode'
+  const value = useSyncExternalStore(
+    subscribe,
+    () => (document.documentElement.dataset.appearance ?? 'system') as Appearance,
+  )
+  const Icon = options[value]
   return (
-    <button
-      type="button"
-      className={label ? 'btn secondary' : 'icon-btn'}
-      aria-label={title}
-      title={title}
-      onClick={toggle}
+    <label
+      className={'theme-picker ' + (label ? 'btn secondary' : 'icon-btn')}
+      title={'Appearance · ' + value}
     >
-      {dark ? <Sun size={19} /> : <Moon size={19} />}
-      {label && title}
-    </button>
+      <Icon size={18} aria-hidden />
+      {label && (
+        <>
+          <span className="capitalize">{value}</span>
+          <ChevronsUpDown size={14} />
+        </>
+      )}
+      <select
+        aria-label="Appearance"
+        value={value}
+        onChange={(event) => setTheme(event.target.value as Appearance)}
+      >
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="system">System</option>
+      </select>
+    </label>
   )
 }

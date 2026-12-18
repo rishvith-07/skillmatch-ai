@@ -1,18 +1,16 @@
-# SkillMatch AI · Build status
+# SkillMatch AI V2
 
-**Now** · All 12 build phases are complete.
-**Verified** · Clean Windows install, 55 Python tests, 7 frontend tests, 12 browser tests, 112 page views, 28 axe scans and 384 synthetic pairs. GitHub workflow #5 for `be7d5da` passed both Linux jobs with PostgreSQL, Docker images, model inference, browser checks, Nginx and PDF export. The README example returned 85.0%. Rendered sample and stress reports show skill counts and the model version. The native Docker engine cannot start because WSL is unavailable.
-**Next** · No build work remains. For local startup use the Windows script or Python launcher linked in the README.
+V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4fc0aad1e4246e1e150fb19ff740f7d1ccd8) · 13 browser views captured before changes.
 
-- [x] 01 Environment and dependencies
-- [x] 02 Architecture and design system
-- [x] 03 Authentication and database
-- [x] 04 Parsing and skill taxonomy
-- [x] 05 Keyword, TF-IDF and semantics
-- [x] 06 Hybrid, explanations and benchmarks
-- [x] 07 APIs and PDF reports
-- [x] 08 Public pages and authentication UI
-- [x] 09 Application pages
-- [x] 10 Integration and visual review
-- [x] 11 Testing, deployment and CI
-- [x] 12 Documentation, audit and remote verification
+- [x] 01 Preserve V1 and capture real browser views
+- [x] 02 Design system and device themes
+- [ ] 03 Google verification, linking and account migration
+- [ ] 04 Private guest processing and saved account features
+- [ ] 05 Homepage, demo and authentication
+- [ ] 06 Dashboard and resume workspace
+- [ ] 07 Results, roadmap and comparison
+- [ ] 08 History, settings, methodology and responsive interactions
+- [ ] 09 Regression, accessibility, visual review and performance
+- [ ] 10 Documentation, GitHub checks and delivery
+
+The V2 design tokens, original mark and light, dark and system preferences are in place. Google remains optional and needs a Web client ID for a live test.

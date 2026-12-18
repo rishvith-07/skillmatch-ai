@@ -182,7 +182,7 @@ test('mobile keyboard controls, pasted text, reset, persisted theme and profile'
   const errors = monitor(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await page.getByRole('combobox', { name: 'Appearance' }).selectOption('dark')
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Get started' }).click()
