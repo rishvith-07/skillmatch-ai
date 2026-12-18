@@ -81,7 +81,7 @@ export function useLogout() {
   const client = useQueryClient()
   const navigate = useNavigate()
   return async () => {
-    await api('/auth/logout', 'POST')
+    await api('/auth/logout', 'POST', {})
     client.clear()
     client.setQueryData(['session'], null)
     navigate('/login', { replace: true })

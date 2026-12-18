@@ -1,8 +1,8 @@
 # SkillMatch AI · Build status
 
-**Now** · 11 — Verify startup, container builds and CI checks.
-**Verified** · 47 backend, 6 frontend and 11 browser tests passed. 112 rendered page checks and 28 automated accessibility scans passed.
-**Next** · Run continuous integration and verify installation from lockfiles.
+**Now** · 11 — Exercise CI, PostgreSQL and the Compose stack.
+**Verified** · 48 Python, 6 frontend and 11 browser tests passed locally. PowerShell startup passed with and without MiniLM. Compose config validated. Local Docker engine stopped with WSL absent.
+**Next** · Check Linux runner results and audit scoring edge cases before final documentation.
 
 - [x] 01 Environment and dependencies
 - [x] 02 Architecture and design system

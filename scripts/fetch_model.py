@@ -1,9 +1,13 @@
 """Install the optional, pinned MiniLM export. Run from any directory."""
 
+import argparse
 import hashlib
 import os
+import time
+from http.client import IncompleteRead
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from urllib.error import URLError
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,9 +40,21 @@ def fetch(directory: Path) -> None:
         with NamedTemporaryFile(dir=directory, delete=False) as stream:
             temp = Path(stream.name)
         try:
-            with urlopen(f"{URL}/{source}", timeout=90) as response, temp.open("wb") as output:
-                while block := response.read(1024 * 256):
-                    output.write(block)
+            for attempt in range(3):
+                try:
+                    with (
+                        urlopen(f"{URL}/{source}", timeout=60) as response,
+                        temp.open("wb") as output,
+                    ):
+                        while block := response.read(1024 * 256):
+                            output.write(block)
+                    break
+                except (URLError, TimeoutError, IncompleteRead, ConnectionError) as exc:
+                    if attempt == 2:
+                        raise SystemExit(
+                            f"Could not download {name} ({type(exc).__name__}). Retry when online."
+                        ) from None
+                    time.sleep(2**attempt)
             if digest(temp) != checksum:
                 raise ValueError(f"Unexpected SHA256 for {name}. Download discarded.")
             temp.replace(dest)
@@ -48,4 +64,14 @@ def fetch(directory: Path) -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--configured", action="store_true", help="Honor the local development .env"
+    )
+    if parser.parse_args().configured:
+        from dotenv import load_dotenv
+
+        load_dotenv(ROOT / ".env")
+        if os.environ.get("SEMANTIC_ENABLED", "true").lower() in ("false", "off", "0", "no"):
+            raise SystemExit(0)
     fetch(Path(os.environ.get("MODEL_DIR", ROOT / "models-cache")))

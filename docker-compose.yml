@@ -1,0 +1,39 @@
+name: skillmatch-ai
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        INCLUDE_MODEL: ${INCLUDE_MODEL:-true}
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      APP_ORIGINS: ${APP_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      SECRET_KEY: ${SECRET_KEY:-}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////srv/skillmatch/storage/skillmatch.db}
+      SESSION_HOURS: ${SESSION_HOURS:-24}
+      SEMANTIC_ENABLED: ${SEMANTIC_ENABLED:-true}
+      CPU_THREADS: ${CPU_THREADS:-2}
+      # Only the private web container can reach this service. Nginx replaces X-Forwarded-For.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - accounts:/srv/skillmatch/storage
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  accounts:
