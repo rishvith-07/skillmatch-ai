@@ -26,7 +26,7 @@ export function PublicNav() {
         Skip to content
       </a>
       <div className="public-width public-nav">
-        <Brand />
+        <Brand onClick={close} />
         <nav aria-label="Main" id="site-nav" className={menu ? 'open' : ''}>
           {links.map(([title, href]) => (
             <Link

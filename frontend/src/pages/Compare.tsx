@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -14,7 +14,7 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react'
-import { Alert, Meter, Tag } from '../components/Common'
+import { Alert, Loader, Meter, Tag } from '../components/Common'
 import { JobEditor, ResumeEditor } from '../components/Editors'
 import { AnalyzeLink, PageHeading, ScoreBadge } from '../components/WorkUI'
 import { api, percent } from '../services/api'
@@ -28,7 +28,7 @@ const required = (row: Saved) => row.components.required.score
 const gaps = (row: Saved) => row.skills.filter((s) => !s.matched).length
 const columns = { role: 'Role', score: 'Match', required: 'Required', gaps: 'Gaps' }
 type Sort = keyof typeof columns
-function Ranking({ items, edit }: { items: Saved[]; edit: () => void }) {
+function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; canEdit: boolean }) {
   const [sort, setSort] = useState<Sort>('score')
   const [asc, setAsc] = useState(false)
   const [selected, select] = useState(0)
@@ -53,7 +53,7 @@ function Ranking({ items, edit }: { items: Saved[]; edit: () => void }) {
       >
         <button className="btn secondary" onClick={edit}>
           <RotateCcw size={17} />
-          Edit inputs
+          {canEdit ? 'Edit inputs' : 'New comparison'}
         </button>
         <AnalyzeLink />
       </PageHeading>
@@ -181,14 +181,24 @@ function Ranking({ items, edit }: { items: Saved[]; edit: () => void }) {
   )
 }
 export default function Compare() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const { draft, account, setDraft } = useWorkspace()
   const start = draft?.analysisId === params.get('from') ? draft : null
   const [resume, setResume] = useState(start?.resume ?? '')
   const [jobs, setJobs] = useState<Job[]>([start?.job ?? empty, empty])
   const [busy, setBusy] = useState(false),
     [parsing, setParsing] = useState(false)
-  const [results, setResults] = useState<Saved[] | null>(null)
+  // A bookmark contains only report IDs. Access to every report is checked by the API.
+  const group = params.get('reports') ?? ''
+  const valid = /^[a-f0-9]{32}(,[a-f0-9]{32}){1,5}$/.test(group)
+  const ranking = useQuery({
+    queryKey: ['account', 'ranking', group],
+    enabled: valid,
+    queryFn: async () => {
+      const rows = await Promise.all(group.split(',').map((id) => api<Saved>('/analyses/' + id)))
+      return rows.sort((a, b) => b.score - a.score)
+    },
+  })
   const [revision, setRevision] = useState(0)
   const [attempted, setAttempted] = useState(false),
     [error, setError] = useState<unknown>()
@@ -197,7 +207,7 @@ export default function Compare() {
     setJobs([empty, empty])
     setResume('')
     setError(undefined)
-    setResults(null)
+    setParams({}, { replace: true })
     setDraft(null)
     setAttempted(false)
     setRevision((n) => n + 1)
@@ -218,7 +228,9 @@ export default function Compare() {
       const rows = await api<Saved[]>('/compare', 'POST', { resume, jobs })
       void cache.invalidateQueries({ queryKey: ['account'] })
       for (const row of rows) cache.setQueryData(['account', 'analysis', row.id], row)
-      setResults(rows)
+      const ids = rows.map((row) => row.id).join(',')
+      cache.setQueryData(['account', 'ranking', ids], rows)
+      setParams({ reports: ids })
       window.scrollTo(0, 0)
     } catch (err) {
       setError(err)
@@ -226,12 +238,25 @@ export default function Compare() {
       setBusy(false)
     }
   }
-  if (results)
+  if (group && (!valid || ranking.error))
+    return (
+      <div className="stack">
+        <Alert
+          error={new Error('This comparison is no longer available. A report may have been deleted.')}
+        />
+        <button type="button" className="btn primary self-start" onClick={reset}>
+          New comparison
+        </button>
+      </div>
+    )
+  if (valid && !ranking.data) return <Loader text="Opening comparison…" />
+  if (ranking.data)
     return (
       <Ranking
-        items={results}
+        items={ranking.data}
+        canEdit={!!resume}
         edit={() => {
-          setResults(null)
+          setParams({}, { replace: true })
           window.scrollTo(0, 0)
         }}
       />

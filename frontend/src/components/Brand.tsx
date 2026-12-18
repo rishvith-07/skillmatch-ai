@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom'
 import { Moon, Sun } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 
-export function Brand({ to = '/' }: { to?: string }) {
+export function Brand({ to = '/', onClick }: { to?: string; onClick?: () => void }) {
   return (
     <Link
       to={to}
+      onClick={onClick}
       className="brand inline-flex items-center gap-2 text-[22px] font-[680] tracking-[-.05em]"
       aria-label="SkillMatch AI home"
     >

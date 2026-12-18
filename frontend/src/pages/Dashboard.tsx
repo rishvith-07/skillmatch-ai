@@ -46,7 +46,7 @@ function Trend({ items }: { items: Entry[] }) {
         <div className="trend-chart">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <AreaChart
-              data={points}
+              data={points.map(({ number, score }) => ({ number, score }))}
               margin={{ right: 14, left: -7, top: 14, bottom: 0 }}
               accessibilityLayer
             >
@@ -77,7 +77,7 @@ function Trend({ items }: { items: Entry[] }) {
               <Tooltip
                 cursor={{ stroke: 'var(--line)' }}
                 content={({ active, payload }) => {
-                  const point = payload?.[0]?.payload as Entry | undefined
+                  const point = points[Number(payload?.[0]?.payload?.number) - 1]
                   if (!active || !point) return null
                   return (
                     <div className="chart-tip panel">

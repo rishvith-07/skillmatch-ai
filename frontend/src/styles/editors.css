@@ -142,6 +142,15 @@
 .compact-editor .switcher {
   min-width: 270px;
 }
+.compact-editor .extracted {
+  min-width: 0;
+  max-width: min(430px, 45vw);
+}
+@media (max-width: 890px) {
+  .compact-editor .extracted {
+    max-width: 100%;
+  }
+}
 .compact-editor .dropzone,
 .compact-editor .editor-text,
 .compact-editor .editor-hint,

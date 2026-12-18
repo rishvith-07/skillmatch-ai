@@ -24,6 +24,7 @@ type ResumeProps = {
 }
 export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = false }: ResumeProps) {
   const input = useRef<HTMLInputElement>(null)
+  const pasted = useRef('')
   const id = useId()
   const [manual, setManual] = useState(!!value)
   const [dragging, drag] = useState(false)
@@ -47,6 +48,7 @@ export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = 
     try {
       const result = await api<Parsed>('/parse', 'POST', form)
       onChange(result.text)
+      pasted.current = ''
       setFile(selected.name)
       setManual(true)
     } catch (err) {
@@ -56,6 +58,7 @@ export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = 
     }
   }
   function clear() {
+    pasted.current = ''
     setFile('')
     onChange('')
     setProblem('')
@@ -101,6 +104,10 @@ export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = 
             type="button"
             aria-pressed={!manual}
             onClick={() => {
+              if (manual) {
+                pasted.current = value
+                onChange('')
+              }
               setManual(false)
               setProblem('')
             }}
@@ -112,6 +119,7 @@ export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = 
             type="button"
             aria-pressed={manual}
             onClick={() => {
+              if (!manual) onChange(pasted.current)
               setManual(true)
               setProblem('')
             }}

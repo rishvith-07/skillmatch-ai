@@ -1,8 +1,8 @@
 # SkillMatch AI · Build status
 
-**Now** · 10 — Audit the rendered app for accessibility and responsive layout.
-**Verified** · 47 backend, 6 frontend and 3 Chrome workflows passed on the production build. Original MIT license intact. Docker engine unavailable.
-**Next** · Inspect four viewport sizes in both themes and refine the rendered experience.
+**Now** · 11 — Verify startup, container builds and CI checks.
+**Verified** · 47 backend, 6 frontend and 11 browser tests passed. 112 rendered page checks and 28 automated accessibility scans passed.
+**Next** · Run continuous integration and verify installation from lockfiles.
 
 - [x] 01 Environment and dependencies
 - [x] 02 Architecture and design system
@@ -13,6 +13,6 @@
 - [x] 07 APIs and PDF reports
 - [x] 08 Public pages and authentication UI
 - [x] 09 Application pages
-- [ ] 10 Integration and visual review
+- [x] 10 Integration and visual review
 - [ ] 11 Testing, deployment and CI
 - [ ] 12 Documentation, audit and remote verification

@@ -74,7 +74,7 @@ function Side({
             <img src="/mark.svg" width={37} alt="" />
           </Link>
         ) : (
-          <Brand to="/dashboard" />
+          <Brand to="/dashboard" onClick={close} />
         )}
         {close && (
           <button className="icon-btn" aria-label="Close navigation" onClick={close}>
