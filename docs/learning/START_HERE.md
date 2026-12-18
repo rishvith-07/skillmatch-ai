@@ -4,7 +4,7 @@ Your first goal is to explain why the sample resume earns **85.0%** for Frontend
 
 ## 1 · Use the product
 
-Follow the [quick start](../../README.md#quick-start). On the homepage, choose **Try live demo** and open **Source texts**. Compare [Maya’s fictional resume](../../data/samples/resume.txt) with the [frontend job](../../data/samples/frontend.txt). Change the job to Data Engineer. Which parts of her experience still help?
+Follow the [quick start](../../README.md#quick-start). On the homepage, choose **Explore Live Demo** and open **Source texts**. Compare [Maya’s fictional resume](../../data/samples/resume.txt) with the [frontend job](../../data/samples/frontend.txt). Change the job to Data Engineer. Which parts of her experience still help?
 
 For a full run, register a local test account. Upload `resume.txt`, paste the frontend job, analyze, open a gap, export a PDF and reopen the saved result from History. Try turning off evidence in Settings before a second run. The earlier report still has its excerpts.
 

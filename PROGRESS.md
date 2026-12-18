@@ -11,6 +11,10 @@ V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4f
 - [x] 07 Results, roadmap and comparison
 - [x] 08 History, settings, methodology and responsive interactions
 - [x] 09 Regression, accessibility, visual review and performance
-- [ ] 10 Documentation, GitHub checks and delivery
+- [x] 10 Documentation, GitHub checks and delivery
 
-Chrome covered 180 responsive views and 36 axe checks. The complete Google callback, link and session workflow passed with controlled signatures. A live Google user must still choose an account.
+[Setup and live check](docs/GOOGLE_AUTH_SETUP.md) · [Screenshots and measurements](README.md#inside-the-workspace) · [GitHub Actions](https://github.com/rishvith-07/skillmatch-ai/actions/workflows/quality.yml)
+
+Two Chrome review passes covered 180 responsive views. The 36 automated axe scans found no violations. The 384-pair ML run preserved all ranking and extraction metrics.
+
+The official Google button and popup loaded on localhost. Automated sign-in and linking tests used controlled signatures. Live account selection and consent remain a separate manual check.

@@ -12,7 +12,7 @@ Use these as speaking notes. Replace any first-person claim with the part you ac
 
 “Job descriptions often mix required tools, optional experience and general responsibilities. My project turns those into an evidence review. I’ll start with the fictional frontend resume. It covers all eight required skills and three of five preferred ones. The report also compares wording and meaning, bringing the estimate to 85%.
 
-The backend parses PDF, DOCX or text, resolves technology aliases and computes four matching approaches. Users can rank up to six roles, inspect missing skills and export a PDF. The database keeps derived reports and optional excerpts. In a controlled evaluation of 384 fictional pairs, semantic similarity ranked jobs best by nDCG@3. The hybrid method makes explicit requirements easier to inspect. My next step would be independent relevance judgments across more job families.”
+The backend parses PDF, DOCX or text, resolves technology aliases and computes four matching approaches. Guests can rank up to three roles and account holders can rank up to ten roles, inspect missing skills and export a PDF. The database keeps derived reports and optional excerpts. In a controlled evaluation of 384 fictional pairs, semantic similarity ranked jobs best by nDCG@3. The hybrid method makes explicit requirements easier to inspect. My next step would be independent relevance judgments across more job families.”
 
 ### Two minutes
 

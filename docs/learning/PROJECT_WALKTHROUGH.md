@@ -8,6 +8,8 @@ Start with the [sample resume](../../data/samples/resume.txt) and [frontend role
 
 [Auth.tsx](../../frontend/src/pages/Auth.tsx) uses React Hook Form for field state and Zod for browser validation. [accounts.py](../../backend/app/api/accounts.py) validates independently with Pydantic. On registration the server hashes the password with Argon2id and issues a signed, expiring HttpOnly cookie. The [session helper](../../backend/app/core/auth.py) keeps a digest of a random token in SQL. Removing that row makes logout effective before the cookie expires.
 
+[Google sign-in](../GOOGLE_AUTH_SETUP.md) uses a popup with a one-use challenge. The [verification endpoint](../../backend/app/api/google.py) checks the Google ID token, looks up the stable provider subject and issues the same application session. Connecting a password account requires signing in, confirming the password and verifying the matching Google identity.
+
 [Workspace.tsx](../../frontend/src/layouts/Workspace.tsx) checks the session before showing private routes. Its query cache and draft belong to the current account. A change of user ID remounts that part of the React tree. The server checks ownership again on every private read or write.
 
 ## 2 · Turn a file into editable text
@@ -50,7 +52,9 @@ In [analyses.py](../../backend/app/api/analyses.py), `save_matches` calls [evalu
 
 In the example, Python and SQL cover both required skills. Docker is a preferred gap. The [worked calculation](ML_FOUNDATIONS.md) explains why the final score also depends on the other signals.
 
-[SQLAlchemy](../../backend/app/models.py) maps users, sessions, rate-limit buckets and analyses to tables. A saved analysis includes the user ID, labels, timestamp, score and structured JSON. It can include short evidence clips. Source documents are excluded. A comparison reuses the resume for two to six jobs and commits all reports together.
+[SQLAlchemy](../../backend/app/models.py) maps users, sessions, rate-limit buckets and analyses to tables. A saved analysis includes the user ID, labels, timestamp, score and structured JSON. It can include short evidence clips. Source documents are excluded. A signed-in comparison reuses the resume for two to ten jobs and commits all reports together. Favorite flags and roadmap steps belong to those saved reports.
+
+[Guests](../../backend/app/api/guest.py) can compare two or three jobs using the same matching function. A signed report stays in [tab memory](../../frontend/src/services/guest.ts). The server checks its signature, age and browser cookie before exporting the PDF or saving after sign-in. The save request must confirm the destination account.
 
 ## 5 · Read, explain and export
 
