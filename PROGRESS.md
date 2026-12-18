@@ -13,4 +13,4 @@ V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4f
 - [ ] 09 Regression, accessibility, visual review and performance
 - [ ] 10 Documentation, GitHub checks and delivery
 
-79 Python tests passing locally, including cross-user isolation, preference and roadmap persistence, comparison limits, export and deletion. Google sign-in requires a Web client ID for live testing. Guest and account UI work is next.
+Guest workspace and consent flow verified in Chrome, including tab isolation, upload, PDF, compare, sign-up, save and skip. GitHub Actions #10 passed the account data changes. Live Google check awaits a Web client ID.

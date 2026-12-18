@@ -1,3 +1,4 @@
+import type { Snapshot } from '../types'
 import * as Dialog from '@radix-ui/react-dialog'
 import {
   AlertCircle,
@@ -139,9 +140,9 @@ export function ScoreRing({
       <svg viewBox="0 0 164 164" aria-hidden="true">
         <defs>
           <linearGradient id={key} x1="0%" y1="20%" x2="100%" y2="85%">
-            <stop offset="0%" stopColor="#9d80ff" />
-            <stop offset="58%" stopColor="#7148f6" />
-            <stop offset="100%" stopColor="#4933db" />
+            <stop offset="0%" stopColor="#52cbec" />
+            <stop offset="58%" stopColor="#3779ff" />
+            <stop offset="100%" stopColor="#2447d7" />
           </linearGradient>
         </defs>
         <circle cx="82" cy="82" r="69" strokeWidth="12" stroke="var(--track)" fill="none" />
@@ -190,10 +191,10 @@ export function Meter({
       </div>
       <div className="meter-track">
         <motion.div
-          initial={reduced ? false : { width: '0%' }}
-          animate={{ width: (score ?? 0) + '%' }}
+          initial={reduced ? false : { scaleX: 0 }}
+          animate={{ scaleX:(score??0)/100 }}
           transition={{ duration: reduced ? 0 : 0.65, ease: 'easeOut' }}
-          style={{ background: color }}
+          style={{ background: color,transformOrigin:'left',width:'100%' }}
         />
       </div>
     </div>
@@ -236,14 +237,22 @@ export function RoleSelect({
     </div>
   )
 }
-export function ExportButton({ id, compact = false }: { id: string; compact?: boolean }) {
+export function ExportButton({
+  id,
+  compact = false,
+  snapshot,
+}: {
+  id: string
+  compact?: boolean
+  snapshot?: Snapshot
+}) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>()
   async function download() {
     setBusy(true)
     setError(undefined)
     try {
-      await exportReport(id)
+      await exportReport(id, snapshot)
     } catch (err) {
       setError(err)
     } finally {

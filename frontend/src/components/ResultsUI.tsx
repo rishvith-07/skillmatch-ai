@@ -1,3 +1,4 @@
+import { useGuestRoute } from '../services/guest'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -103,12 +104,13 @@ export function Evidence({ skill }: { skill: Skill }) {
 }
 
 export function SkillOverview({ item }: { item: Saved }) {
+  const guest = useGuestRoute()
   const [selected, select] = useState<Skill | null>(null)
   return (
     <section className="panel padded skill-overview">
       <div className="between">
         <h2>Skills overview</h2>
-        <Link className="link" to={'/skills?id=' + item.id}>
+        <Link className="link" to={(guest ? '/guest' : '') + '/skills?id=' + item.id}>
           Explore gaps <ArrowRight size={15} />
         </Link>
       </div>

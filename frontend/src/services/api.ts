@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import type { Account, Benchmark, Demo, Saved, HistoryData } from '../types'
+import type { Account, Benchmark, Demo, Saved, HistoryData, Snapshot } from '../types'
 
 // Exchange session changes between tabs without transmitting account or document data.
 export const sessionChannel =
@@ -55,8 +55,10 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   return data as T
 }
 
-export async function exportReport(id: string) {
-  const response = await request('/analyses/' + encodeURIComponent(id) + '/report', 'GET')
+export async function exportReport(id: string, snapshot?: Snapshot) {
+  const response = snapshot
+    ? await request('/guest/report', 'POST', snapshot)
+    : await request('/analyses/' + encodeURIComponent(id) + '/report', 'GET')
   if (!response.headers.get('Content-Type')?.startsWith('application/pdf'))
     throw new Error('Could not create your report.')
   const url = URL.createObjectURL(await response.blob())

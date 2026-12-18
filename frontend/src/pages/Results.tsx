@@ -4,12 +4,21 @@ import { Alert, ExportButton, Loader } from '../components/Common'
 import { Calculation, Recommendations, ResultHero, SkillOverview } from '../components/ResultsUI'
 import { AnalyzeLink, PageHeading } from '../components/WorkUI'
 import { displayDate, useAnalysis } from '../services/api'
-import { useWorkspace } from '../services/workspace'
+import { useDesk, selectForSave } from '../services/guest'
 
 export default function Results() {
   const { id } = useParams()
-  const { draft } = useWorkspace()
-  const query = useAnalysis(id)
+  const { draft, guest, memory, base } = useDesk()
+  const snapshot = guest ? memory.reports.find((item) => item.analysis.id === id) : undefined
+  const query = useAnalysis(guest ? undefined : id)
+  if (guest && !snapshot)
+    return (
+      <section className="panel stack padded">
+        <h1>Guest result unavailable</h1>
+        <p>Guest results clear when you refresh, start a new analysis or reach the one-hour limit.</p>
+        <AnalyzeLink />
+      </section>
+    )
   if (query.error)
     return (
       <div className="stack">
@@ -19,18 +28,33 @@ export default function Results() {
         </Link>
       </div>
     )
-  if (!query.data) return <Loader text="Opening your analysis…" />
-  const item = query.data
+  const item = guest ? snapshot?.analysis : query.data
+  if (!item) return <Loader text="Opening your analysis…" />
   return (
     <>
       <PageHeading
         title={item.role}
-        subtitle={[item.company, displayDate(item.created_at), 'Saved to history']
+        subtitle={[
+          item.company,
+          displayDate(item.created_at),
+          guest ? 'Guest report · In this tab only' : 'Saved to history',
+        ]
           .filter(Boolean)
           .join('  ·  ')}
       >
-        <ExportButton id={item.id} />
-        <AnalyzeLink />
+        <ExportButton id={item.id} snapshot={snapshot} />
+        {guest ? (
+          <Link
+            className="btn primary"
+            to="/login"
+            state={{ from: '/save-guest' }}
+            onClick={() => selectForSave(item.id)}
+          >
+            Save to account
+          </Link>
+        ) : (
+          <AnalyzeLink />
+        )}
       </PageHeading>
       <div className="stack" key={item.id}>
         {item.warnings.map((w) => (
@@ -45,7 +69,7 @@ export default function Results() {
             <Info size={15} />
             Estimated compatibility only. Employer ATS scores and hiring outcomes may differ.
           </p>
-          <Link className="link" to={'/models?id=' + item.id}>
+          <Link className="link" to={guest ? '/methodology#models' : '/models?id=' + item.id}>
             Compare models <ArrowRight size={15} />
           </Link>
         </div>
@@ -64,7 +88,7 @@ export default function Results() {
             </p>
           </div>
           <Link
-            to={draft?.analysisId === id ? '/compare?from=' + id : '/compare'}
+            to={base + (draft?.analysisId === id ? '/compare?from=' + id : '/compare')}
             className="btn secondary"
           >
             <ArrowLeftRight size={17} /> Compare jobs

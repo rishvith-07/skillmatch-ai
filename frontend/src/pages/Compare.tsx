@@ -18,8 +18,8 @@ import { Alert, Loader, Meter, Tag } from '../components/Common'
 import { JobEditor, ResumeEditor } from '../components/Editors'
 import { AnalyzeLink, PageHeading, ScoreBadge } from '../components/WorkUI'
 import { api, percent } from '../services/api'
-import { useWorkspace } from '../services/workspace'
-import type { Job, Saved } from '../types'
+import { useDesk, storeReports } from '../services/guest'
+import type { Job, Saved, Snapshot } from '../types'
 import '../styles/compare.css'
 import '../styles/results.css'
 
@@ -29,6 +29,7 @@ const gaps = (row: Saved) => row.skills.filter((s) => !s.matched).length
 const columns = { role: 'Role', score: 'Match', required: 'Required', gaps: 'Gaps' }
 type Sort = keyof typeof columns
 function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; canEdit: boolean }) {
+  const { base, guest } = useDesk()
   const [sort, setSort] = useState<Sort>('score')
   const [asc, setAsc] = useState(false)
   const [selected, select] = useState(0)
@@ -49,7 +50,13 @@ function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; c
     <>
       <PageHeading
         title="Job ranking"
-        subtitle={'Compared ' + items.length + ' opportunities. Each report is saved in your history.'}
+        subtitle={
+          'Compared ' +
+          items.length +
+          (guest
+            ? ' opportunities in this tab.'
+            : ' opportunities. Each report is saved in your history.')
+        }
       >
         <button className="btn secondary" onClick={edit}>
           <RotateCcw size={17} />
@@ -131,7 +138,7 @@ function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; c
                 </div>
               )
             })}
-            <Link className="link" to={'/results/' + active.id}>
+            <Link className="link" to={base + '/results/' + active.id}>
               View full analysis <ArrowRight size={16} />
             </Link>
           </section>
@@ -160,7 +167,7 @@ function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; c
                 {ordered.map((row) => (
                   <tr key={row.id}>
                     <td>
-                      <Link to={'/results/' + row.id}>
+                      <Link to={base + '/results/' + row.id}>
                         {row.role}
                         <span>{row.company}</span>
                       </Link>
@@ -182,15 +189,16 @@ function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; c
 }
 export default function Compare() {
   const [params, setParams] = useSearchParams()
-  const { draft, account, setDraft } = useWorkspace()
+  const { draft, account, setDraft, guest, memory } = useDesk()
+  const limit = guest ? 3 : 10
   const start = draft?.analysisId === params.get('from') ? draft : null
   const [resume, setResume] = useState(start?.resume ?? '')
   const [jobs, setJobs] = useState<Job[]>([start?.job ?? empty, empty])
   const [busy, setBusy] = useState(false),
     [parsing, setParsing] = useState(false)
   // A bookmark contains only report IDs. Access to every report is checked by the API.
-  const group = params.get('reports') ?? ''
-  const valid = /^[a-f0-9]{32}(,[a-f0-9]{32}){1,5}$/.test(group)
+  const group = guest ? '' : (params.get('reports') ?? '')
+  const valid = /^[a-f0-9]{32}(,[a-f0-9]{32}){1,9}$/.test(group)
   const ranking = useQuery({
     queryKey: ['account', 'ranking', group],
     enabled: valid,
@@ -225,6 +233,14 @@ export default function Compare() {
       return
     setBusy(true)
     try {
+      if (guest) {
+        const reports = await api<Snapshot[]>('/guest/compare', 'POST', { resume, jobs })
+        if (!storeReports(reports, memory.generation)) return
+        setDraft({ resume, job: jobs[0], analysisId: reports[0].analysis.id })
+        setParams({ ranked: '1' })
+        window.scrollTo(0, 0)
+        return
+      }
       const rows = await api<Saved[]>('/compare', 'POST', { resume, jobs })
       void cache.invalidateQueries({ queryKey: ['account'] })
       for (const row of rows) cache.setQueryData(['account', 'analysis', row.id], row)
@@ -250,10 +266,15 @@ export default function Compare() {
       </div>
     )
   if (valid && !ranking.data) return <Loader text="Opening comparison…" />
-  if (ranking.data)
+  const items = guest
+    ? params.has('ranked') && memory.reports.length > 1
+      ? memory.reports.map((row) => row.analysis)
+      : null
+    : ranking.data
+  if (items)
     return (
       <Ranking
-        items={ranking.data}
+        items={items}
         canEdit={!!resume}
         edit={() => {
           setParams({}, { replace: true })
@@ -263,7 +284,10 @@ export default function Compare() {
     )
   return (
     <>
-      <PageHeading title="Compare jobs" subtitle="Rank two to six opportunities using the same resume.">
+      <PageHeading
+        title="Compare jobs"
+        subtitle={'Rank 2 to ' + limit + ' opportunities using the same resume.'}
+      >
         <button className="btn secondary" type="button" onClick={reset} disabled={parsing || busy}>
           <RotateCcw size={16} />
           Reset
@@ -300,14 +324,22 @@ export default function Compare() {
               />
             ))}
           </div>
-          {jobs.length < 6 ? (
+          {jobs.length < limit ? (
             <button className="add-job" type="button" onClick={() => setJobs([...jobs, empty])}>
-              <Plus size={17} /> Add job <span>{jobs.length} / 6</span>
+              <Plus size={17} /> Add job{' '}
+              <span>
+                {jobs.length} / {limit}
+              </span>
             </button>
           ) : (
             <p className="muted row">
               <ChevronDown size={16} />
-              All six job slots are filled.
+              All {limit} job slots are filled.{' '}
+              {guest && (
+                <Link className="link" to="/register">
+                  Compare up to 10 with an account
+                </Link>
+              )}
             </p>
           )}
         </fieldset>
@@ -316,9 +348,11 @@ export default function Compare() {
           <div>
             <ShieldCheck size={19} />
             <p>
-              Each result is saved in your history
-              {account.save_evidence ? ' with supporting excerpts' : ' without text excerpts'}. Source
-              documents are discarded.
+              {guest
+                ? 'Results stay in this tab until you refresh or the session expires.'
+                : 'Each result is saved in your history ' +
+                  (account?.save_evidence ? 'with supporting excerpts.' : 'without text excerpts.')}{' '}
+              Source documents are discarded.
             </p>
           </div>
           <button className="btn primary large" type="submit" disabled={busy || parsing}>

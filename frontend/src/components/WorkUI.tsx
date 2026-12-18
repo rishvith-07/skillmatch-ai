@@ -1,3 +1,4 @@
+import { useGuestRoute } from '../services/guest'
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ChevronRight, FileSearch, LoaderCircle, Plus, Trash2 } from 'lucide-react'
@@ -25,8 +26,9 @@ export function PageHeading({
   )
 }
 export function AnalyzeLink({ title = 'New analysis' }: { title?: string }) {
+  const guest = useGuestRoute()
   return (
-    <Link className="btn primary" to="/analyze">
+    <Link className="btn primary" to={guest ? '/guest/analyze' : '/analyze'}>
       <Plus size={18} />
       {title}
     </Link>

@@ -3,8 +3,11 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Loader, NotFound } from './components/Common'
 import { sessionChannel } from './services/api'
+import { checkExpiry, clearGuest } from './services/guest'
 import Landing from './pages/Landing'
-import Methodology from './pages/Methodology'
+const Methodology = lazy(() => import('./pages/Methodology'))
+const GuestWorkspace = lazy(() => import('./layouts/GuestWorkspace'))
+const SaveGuest = lazy(() => import('./pages/SaveGuest'))
 import './styles/common.css'
 import './styles/public.css'
 
@@ -44,19 +47,29 @@ function NavigationEvents() {
   const client = useQueryClient()
   useEffect(() => {
     const expire = () => {
+      clearGuest()
       void client.cancelQueries({ queryKey: ['session'] })
       client.removeQueries({ queryKey: ['account'] })
       client.setQueryData(['session'], null)
     }
     const sync = (event: MessageEvent) => {
       if (event.data === 'logout') expire()
-      else if (event.data === 'refresh') void client.invalidateQueries({ queryKey: ['session'] })
+      else if (event.data === 'refresh') {
+        clearGuest()
+        void client.invalidateQueries({ queryKey: ['session'] })
+      }
     }
     sessionChannel?.addEventListener('message', sync)
     window.addEventListener('session-expired', expire)
+    window.addEventListener('pageshow', checkExpiry)
+    window.addEventListener('pagehide', clearGuest)
+    document.addEventListener('visibilitychange', checkExpiry)
     return () => {
       sessionChannel?.removeEventListener('message', sync)
       window.removeEventListener('session-expired', expire)
+      window.removeEventListener('pageshow', checkExpiry)
+      window.removeEventListener('pagehide', clearGuest)
+      document.removeEventListener('visibilitychange', checkExpiry)
     }
   }, [client])
   useEffect(() => {
@@ -85,6 +98,14 @@ export default function App() {
           <Route path="/methodology" element={<Methodology />} />
           <Route path="/login" element={<Auth key="login" />} />
           <Route path="/register" element={<Auth key="register" signup />} />
+          <Route path="/save-guest" element={<SaveGuest />} />
+          <Route path="/guest" element={<GuestWorkspace />}>
+            <Route index element={<Analyze />} />
+            <Route path="analyze" element={<Analyze />} />
+            <Route path="results/:id" element={<Results />} />
+            <Route path="compare" element={<Compare />} />
+            <Route path="skills" element={<Skills />} />
+          </Route>
           <Route element={<Workspace />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/history" element={<History />} />

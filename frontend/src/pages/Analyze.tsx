@@ -5,14 +5,14 @@ import { FileInput, LoaderCircle, RotateCcw, ShieldCheck, Sparkles } from 'lucid
 import { JobEditor, ResumeEditor } from '../components/Editors'
 import { Alert } from '../components/Common'
 import { PageHeading } from '../components/WorkUI'
-import { useWorkspace } from '../services/workspace'
+import { useDesk, storeReports } from '../services/guest'
 import { api, useDemo } from '../services/api'
-import type { Job, Saved } from '../types'
+import type { Job, Saved, Snapshot } from '../types'
 
 const empty: Job = { role: '', company: '', description: '' }
 
 export default function Analyze() {
-  const { account, setDraft } = useWorkspace()
+  const { account, setDraft, guest, memory } = useDesk()
   const [resume, edit] = useState(''),
     [job, editJob] = useState(empty)
   const [busy, setBusy] = useState(false),
@@ -44,6 +44,13 @@ export default function Analyze() {
     if (busy || parsing || jobError || resumeError) return
     setBusy(true)
     try {
+      if (guest) {
+        const snapshot = await api<Snapshot>('/guest/analyses', 'POST', { job, resume })
+        if (!storeReports([snapshot], memory.generation)) return
+        setDraft({ resume, job, analysisId: snapshot.analysis.id })
+        navigate('/guest/results/' + snapshot.analysis.id)
+        return
+      }
       const result = await api<Saved>('/analyses', 'POST', { job, resume })
       setDraft({ resume, job, analysisId: result.id })
       void cache.invalidateQueries({ queryKey: ['account'] })
@@ -76,7 +83,10 @@ export default function Analyze() {
       <form className="stack" onSubmit={submit}>
         {sample && (
           <p className="note">
-            Fictional demo inputs. Running this analysis will save the result in your history.
+            Fictional demo inputs.{' '}
+            {guest
+              ? 'Your result stays in this tab.'
+              : 'Running this analysis will save the result in your history.'}
           </p>
         )}
         <fieldset disabled={busy} className="content-grid editor-grid">
@@ -95,9 +105,12 @@ export default function Analyze() {
           <div>
             <ShieldCheck size={19} />{' '}
             <p>
-              We save the report
-              {account.save_evidence ? ' with short evidence excerpts' : ' without text excerpts'} in
-              your history. The original file is discarded.
+              {guest
+                ? 'Your report stays in this tab. Export it before refreshing.'
+                : 'We save the report ' +
+                  (account?.save_evidence ? 'with short evidence excerpts' : 'without text excerpts') +
+                  ' in your history.'}{' '}
+              The original file is discarded.
             </p>
           </div>
           <button type="submit" className="btn primary large" disabled={busy || parsing}>

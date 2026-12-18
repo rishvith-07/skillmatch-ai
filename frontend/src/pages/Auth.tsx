@@ -1,3 +1,4 @@
+import { onSignIn } from '../services/guest'
 import { useState } from 'react'
 import { GoogleButton } from '../components/GoogleButton'
 import { useForm } from 'react-hook-form'
@@ -94,7 +95,9 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
   const from = location.state?.from
   const destination =
     typeof from === 'string' &&
-    /^\/(dashboard|analyze|results|compare|history|settings|skills|models)(\/|\?|$)/.test(from)
+    /^\/(dashboard|analyze|results|compare|history|settings|skills|models|roadmap|favorites|save-guest)(\/|\?|$)/.test(
+      from,
+    )
       ? from
       : '/dashboard'
   const {
@@ -106,6 +109,7 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
   if (session.data) return <Navigate to={destination} replace />
   async function finish(data: Account) {
     await client.cancelQueries({ queryKey: ['session'] })
+    onSignIn(data, destination)
     client.removeQueries({ queryKey: ['account'] })
     client.setQueryData(['session'], data)
     sessionChannel?.postMessage('refresh')

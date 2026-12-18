@@ -1,3 +1,5 @@
+import { useDesk } from '../services/guest'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { CheckCircle2, ChevronDown, CircleMinus, Search } from 'lucide-react'
 import { RoleSelect } from '../components/Common'
@@ -97,12 +99,28 @@ function SkillGroups({ item }: { item: Saved }) {
 }
 
 export default function Skills() {
+  const { guest, memory } = useDesk()
+  const [params] = useSearchParams()
+  const snapshot = memory.reports.find((row) => row.analysis.id === params.get('id'))
   return (
     <>
       <PageHeading title="Skill gaps" subtitle="Find the requirements that need stronger evidence.">
         <AnalyzeLink />
       </PageHeading>
-      <AnalysisPicker>{(item) => <SkillGroups item={item} />}</AnalysisPicker>
+      {guest ? (
+        snapshot ? (
+          <>
+            <Link className="link" to={'/guest/results/' + snapshot.analysis.id}>
+              Full report
+            </Link>
+            <SkillGroups item={snapshot.analysis} />
+          </>
+        ) : (
+          <p>This guest report has expired. Start a new analysis.</p>
+        )
+      ) : (
+        <AnalysisPicker>{(item) => <SkillGroups item={item} />}</AnalysisPicker>
+      )}
     </>
   )
 }

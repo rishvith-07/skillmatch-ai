@@ -1,0 +1,103 @@
+.benefit-matrix {
+  min-width: 0;
+  border: var(--border-thin);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.benefit-matrix table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--small);
+  line-height: 1.4;
+}
+.benefit-matrix th,
+.benefit-matrix td {
+  padding: 10px clamp(7px, 1.4vw, 20px);
+  text-align: center;
+  border-bottom: var(--border-thin);
+  color: var(--body);
+}
+.benefit-matrix th:first-child {
+  font-weight: 500;
+  text-align: left;
+  width: 54%;
+}
+.benefit-matrix td {
+  width: 23%;
+  font-weight: 620;
+}
+.benefit-matrix thead th {
+  font-weight: 620;
+  color: var(--ink);
+  background: var(--tint);
+  padding-block: 15px;
+}
+.benefit-matrix :is(td, th):last-child {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--soft) 68%, var(--paper));
+}
+.benefit-matrix tr:last-child :is(td, th) {
+  border-bottom: none;
+}
+.benefit-matrix svg {
+  height: 17px;
+  width: 17px;
+  display: block;
+  margin: auto;
+  stroke-width: 2.4;
+}
+.benefit-matrix td:first-of-type .lucide-check {
+  color: var(--good);
+}
+.benefit-matrix .lucide-minus {
+  color: var(--muted);
+  stroke-width: 1.5;
+}
+.benefits-compact {
+  font-size: 14px;
+}
+.benefits-compact summary,
+.benefit-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.benefits-compact summary {
+  color: var(--body);
+  font-weight: 580;
+  min-height: 44px;
+  justify-content: space-between;
+  list-style: none;
+}
+.benefits-compact summary::-webkit-details-marker {
+  display: none;
+}
+.benefits-compact[open] summary svg {
+  transform: rotate(180deg);
+}
+.benefits-compact p {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.benefit-actions {
+  margin-top: 16px;
+}
+.benefits-compact :is(td, th) {
+  font-size: 13px;
+  padding: 8px;
+}
+@media (max-width: 480px) {
+  .benefit-matrix table {
+    font-size: 13px;
+  }
+  .benefit-matrix :is(td, th) {
+    padding: 9px 5px;
+  }
+  .benefit-matrix th:first-child {
+    width: 48%;
+    padding-left: 10px;
+  }
+}

@@ -1,0 +1,82 @@
+import { test, expect, type Page } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const sample = (name: string) => resolve('..', 'data', 'samples', name + '.txt')
+async function analyze(page: Page) {
+  await page.goto('/guest/analyze')
+  await page.locator('input[type=file]').setInputFiles(sample('resume'))
+  await expect(page.getByLabel('Review extracted text')).toHaveValue(/Maya Chen/)
+  await page.getByLabel('Role (optional)').fill('Fictional frontend role')
+  await page
+    .getByLabel('Job description', { exact: true })
+    .fill(await readFile(sample('frontend'), 'utf8'))
+  await page.getByRole('button', { name: 'Analyze match' }).click()
+  await expect(page).toHaveURL(/guest\/results\//)
+  await expect(page.getByRole('heading', { name: 'Strong alignment' })).toBeVisible()
+}
+async function signUp(page: Page) {
+  await page.getByLabel('Full name').fill('Maya Chen')
+  await page.getByLabel('Email', { exact: true }).fill(randomUUID() + '@example.com')
+  const pw = randomUUID()
+  await page.getByLabel('Password', { exact: true }).fill(pw)
+  await page.getByLabel('Confirm password', { exact: true }).fill(pw)
+  await page.getByRole('button', { name: 'Create account', exact: true }).click()
+}
+test('guest upload, private results, PDF and tab isolation', async ({ page, context }) => {
+  await analyze(page)
+  const url = page.url()
+  expect(url).not.toContain('Maya')
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, history.state])),
+  ).not.toContain('Maya Chen')
+  expect(await (await page.request.get('/api/auth/session')).json()).toBeNull()
+  const pending = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export PDF' }).click()
+  const file = await pending
+  expect((await readFile(await file.path())).subarray(0, 5).toString()).toBe('%PDF-')
+  const other = await context.newPage()
+  await other.goto(url)
+  await expect(other.getByText('Guest result unavailable')).toBeVisible()
+  await other.close()
+  await page.reload()
+  await expect(page.getByText('Guest result unavailable')).toBeVisible()
+})
+for (const save of [true, false]) {
+  test('guest registration requires consent · ' + (save ? 'save' : 'skip'), async ({ page }) => {
+    await analyze(page)
+    await page.getByRole('link', { name: 'Save to account', exact: true }).click()
+    await page.getByRole('link', { name: 'Create an account', exact: true }).click()
+    await signUp(page)
+    await expect(
+      page.getByRole('heading', { name: 'Save this analysis to your account?' }),
+    ).toBeVisible()
+    expect((await (await page.request.get('/api/analyses')).json()).total).toBe(0)
+    await page
+      .getByRole('button', { name: save ? 'Save analysis' : 'Continue without saving', exact: true })
+      .click()
+    await expect(page).toHaveURL(save ? /\/results\/\w+$/ : /\/dashboard$/)
+    expect((await (await page.request.get('/api/analyses')).json()).total).toBe(save ? 1 : 0)
+  })
+}
+test('guest comparison caps at three and opens the selected report', async ({ page }) => {
+  await analyze(page)
+  await page.locator('main').getByRole('link', { name: 'Compare jobs', exact: true }).click()
+  await expect(page.getByLabel('Resume text', { exact: true })).toHaveValue(/Maya Chen/)
+  await page.getByRole('button', { name: 'Add job' }).click()
+  await expect(page.getByRole('button', { name: 'Add job' })).toHaveCount(0)
+  for (const [index, name] of ['data', 'fullstack'].entries()) {
+    await page.getByLabel('Job description ' + (index + 2)).fill(await readFile(sample(name), 'utf8'))
+    await page
+      .getByLabel('Role (optional)')
+      .nth(index + 1)
+      .fill('Sample ' + name)
+  }
+  await page.getByRole('button', { name: 'Rank jobs' }).click()
+  await expect(page.locator('.ranking-table tbody tr')).toHaveCount(3)
+  await page.getByRole('link', { name: 'View full analysis' }).click()
+  await expect(page).toHaveURL(/guest\/results\//)
+  await page.getByRole('button', { name: 'Clear session' }).click()
+  await expect(page.getByText('Guest result unavailable')).toBeVisible()
+})

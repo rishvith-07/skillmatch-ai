@@ -1,3 +1,4 @@
+import { useGuestRoute } from '../services/guest'
 import { useId, useRef, useState, type DragEvent } from 'react'
 import {
   BriefcaseBusiness,
@@ -23,6 +24,7 @@ type ResumeProps = {
   compact?: boolean
 }
 export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = false }: ResumeProps) {
+  const guest = useGuestRoute()
   const input = useRef<HTMLInputElement>(null)
   const pasted = useRef('')
   const id = useId()
@@ -46,7 +48,7 @@ export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = 
     form.append('file', selected)
     setBusy(true)
     try {
-      const result = await api<Parsed>('/parse', 'POST', form)
+      const result = await api<Parsed>(guest ? '/guest/parse' : '/parse', 'POST', form)
       onChange(result.text)
       pasted.current = ''
       setFile(selected.name)

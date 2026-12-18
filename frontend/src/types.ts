@@ -37,9 +37,30 @@ export type Result = {
   semantic_model: string | null
   sections: string[]
 }
-export type Entry = { id: string; created_at: number; role: string; company: string; score: number }
+export type Entry = {
+  favorite: boolean
+  id: string
+  created_at: number
+  role: string
+  company: string
+  score: number
+}
 export type Saved = Entry & Result
 export type Summary = Entry & { matched: number; missing: number }
+export type Snapshot = { analysis: Saved; signature: string }
+export type Preferences = {
+  appearance: 'light' | 'dark' | 'system' | null
+  onboarding_dismissed: boolean
+}
+export type Step = {
+  analysis_id: string
+  role: string
+  company: string
+  skill: string
+  completed: boolean
+  priority: 'high' | 'medium' | 'optional'
+  project: string
+}
 export type HistoryData = { items: Summary[]; total: number }
 export type SkillCount = { name: string; count: number }
 export type DashboardData = {
@@ -47,7 +68,8 @@ export type DashboardData = {
   average: number | null
   best: number | null
   recent: Summary[]
-  trend: Entry[]
+  trend: Summary[]
+  favorites: number
   matched: SkillCount[]
   missing: SkillCount[]
   sample_size: number
