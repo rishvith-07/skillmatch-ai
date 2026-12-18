@@ -1,3 +1,4 @@
+import { BookmarkButton } from './AccountControls'
 import { useGuestRoute } from '../services/guest'
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -58,20 +59,23 @@ export function EntryList({ items, remove }: { items: Summary[]; remove?: (item:
             <ScoreBadge score={row.score} />
             {!remove && <ChevronRight size={17} />}
           </Link>
-          {remove && (
-            <div className="entry-actions">
-              <ExportButton id={row.id} compact />
-              <button
-                type="button"
-                title="Delete analysis"
-                aria-label={'Delete ' + row.role}
-                className="icon-btn"
-                onClick={() => remove(row)}
-              >
-                <Trash2 size={17} />
-              </button>
-            </div>
-          )}
+          <div className="entry-actions">
+            <BookmarkButton compact item={row} />
+            {remove && (
+              <>
+                <ExportButton id={row.id} compact />
+                <button
+                  type="button"
+                  title="Delete analysis"
+                  aria-label={'Delete ' + row.role}
+                  className="icon-btn"
+                  onClick={() => remove(row)}
+                >
+                  <Trash2 size={17} />
+                </button>
+              </>
+            )}
+          </div>
         </li>
       ))}
     </ul>

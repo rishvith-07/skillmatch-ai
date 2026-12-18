@@ -1,5 +1,5 @@
 import { useGuestRoute } from '../services/guest'
-import { useId, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useId, useRef, useState, type DragEvent } from 'react'
 import {
   BriefcaseBusiness,
   CheckCircle2,
@@ -14,6 +14,61 @@ import { Alert } from './Common'
 import { Field } from './Fields'
 import type { Job, Parsed } from '../types'
 import '../styles/editors.css'
+
+function ExtractedSkills({ text, guest }: { text: string; guest: boolean }) {
+  const [response, setResponse] = useState<{ text: string; skills?: string[]; error?: string }>()
+  const [retry, again] = useState(0)
+  useEffect(() => {
+    if (!text.trim()) return
+    let live = true
+    const timer = window.setTimeout(() => {
+      void api<{ name: string }[]>(guest ? '/guest/skills' : '/skills', 'POST', { text })
+        .then((rows) => {
+          if (live) setResponse({ text, skills: rows.map((row) => row.name) })
+        })
+        .catch((error) => {
+          if (live) setResponse({ text, error: message(error) })
+        })
+    }, 550)
+    return () => {
+      live = false
+      window.clearTimeout(timer)
+    }
+  }, [text, guest, retry])
+  const names = response?.text === text ? response.skills : undefined
+  const problem = response?.text === text ? response.error : null
+  return (
+    <div className="detected-skills" aria-live="polite">
+      {problem ? (
+        <p>
+          {problem}{' '}
+          <button className="link" type="button" onClick={() => again((v) => v + 1)}>
+            Retry preview
+          </button>
+        </p>
+      ) : !names ? (
+        <p>Checking for skills…</p>
+      ) : (
+        <>
+          <strong>
+            {names.length ? names.length + ' skills detected' : 'No listed skills recognized yet'}
+          </strong>
+          <div>
+            {names.slice(0, 10).map((name) => (
+              <span key={name}>{name}</span>
+            ))}
+          </div>
+          {names.length > 10 && (
+            <details>
+              <summary>Show {names.length - 10} more</summary>
+              <p>{names.slice(10).join(' · ')}</p>
+            </details>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
 
 type ResumeProps = {
   value: string
@@ -184,11 +239,12 @@ export function ResumeEditor({ value, onChange, error, busy, setBusy, compact = 
           </div>
           {file && (
             <button type="button" className="link self-start" onClick={() => input.current?.click()}>
-              Choose another file
+              Replace file
             </button>
           )}
         </>
       )}
+      {!!value.trim() && manual && !busy && <ExtractedSkills text={value} guest={guest} />}
       {problem && <Alert error={new Error(problem)} />}
       {error && (
         <span className="field-error" role="alert">

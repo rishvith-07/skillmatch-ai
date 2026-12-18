@@ -14,7 +14,7 @@ import {
   Fingerprint,
   Layers3,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { PublicFooter, PublicNav } from '../components/PublicNav'
 import { Preview } from '../components/Preview'
 import { Benefits } from '../components/Benefits'
@@ -140,7 +140,8 @@ export default function Landing() {
   const { data: user } = useSession()
   const { data: demo } = useDemo()
   const [index, select] = useState(0)
-  const [open, show] = useState(false)
+  const [search] = useSearchParams()
+  const [open, show] = useState(search.get('demo') === '1')
   const [view, setView] = useState<'gaps' | 'compare'>('gaps')
   const finish = useFinishAuth()
   const reduced = useReducedMotion()

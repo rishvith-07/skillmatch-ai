@@ -2,68 +2,136 @@
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  min-height: 440px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  text-align: center;
-  background: linear-gradient(170deg, var(--paper), var(--paper) 50%, var(--soft));
-  padding: clamp(56px, 8vw, 110px) 24px;
+  gap: 24px;
+  background: linear-gradient(125deg, var(--paper) 28%, var(--soft));
+  padding: clamp(26px, 4vw, 60px);
 }
-.start-panel .waves {
+.start-panel .contours {
   opacity: 0.65;
 }
-.start-panel .icon-tile {
+.start-panel .start-content h2 {
+  font-size: clamp(25px, 2.5vw, 36px);
+  max-width: 480px;
+  letter-spacing: -0.047em;
+  line-height: 1.13;
+  margin: 16px 0;
+}
+.start-content > p {
+  max-width: 480px;
+  font-size: 16px;
   margin-bottom: 24px;
 }
-.start-panel h2 {
-  font-size: clamp(25px, 2.8vw, 36px);
-  letter-spacing: -0.047em;
-  max-width: 500px;
+.start-content > .link {
+  margin-top: 18px;
 }
-.start-panel p {
-  font-size: 16px;
-  color: var(--muted);
-  margin: 16px 0 26px;
-  max-width: 450px;
+.onboarding {
+  min-width: 280px;
+  box-shadow: var(--pop);
+  display: grid;
+  gap: 16px;
 }
-.start-panel .btn {
-  margin-bottom: 17px;
+.onboarding p,
+.onboarding a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
 }
-.stat-row,
+.onboarding a {
+  color: var(--accent);
+  font-weight: 540;
+}
+.stat-line {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+}
+.stat-line a {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 20px var(--gap);
+  border-left: var(--border-thin);
+}
+.stat-line a:first-child {
+  border: 0;
+}
+.stat-line a:hover {
+  background: var(--tint);
+}
+.stat-line a:focus-visible {
+  outline-offset: -4px;
+}
+.stat-line a span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 510;
+}
+.stat-line svg {
+  color: var(--accent);
+}
+.stat-line a:nth-child(2) svg {
+  color: var(--good);
+}
+.stat-line a:nth-child(3) svg {
+  color: var(--warn);
+}
+.stat-line a:nth-child(4) svg {
+  color: var(--violet);
+}
+.stat-line strong {
+  font-size: clamp(28px, 2.55vw, 37px);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  font-weight: 630;
+}
 .chart-row {
   display: grid;
   gap: var(--gap);
-  grid-template-columns: repeat(3, 1fr);
 }
-.stat-row > section {
-  display: flex;
+.next-action {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(152px, 21%);
+  gap: var(--gap);
   align-items: center;
-  gap: 16px;
-  padding: 22px var(--gap);
+  background: linear-gradient(115deg, var(--soft), var(--paper) 80%);
+  border-color: color-mix(in srgb, var(--chart) 20%, var(--border));
 }
-.stat-row > section:nth-child(2) .icon-tile {
-  color: var(--good);
-  background: var(--good-bg);
-}
-.stat-row > section:nth-child(3) .icon-tile {
-  color: var(--warn);
-  background: var(--warn-bg);
-}
-.stat-row h2 {
+.next-label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 580;
   font-size: 14px;
-  letter-spacing: -0.012em;
-  font-weight: 510;
-  color: var(--muted);
 }
-.stat-row strong {
-  display: block;
-  font-size: 29px;
-  line-height: 1.15;
-  letter-spacing: -0.043em;
-  font-weight: 630;
-  margin-top: 7px;
+.next-copy {
+  padding-left: var(--gap);
+  border-left: 1px solid var(--line);
+}
+.next-copy h2 {
+  font-size: 17px;
+}
+.next-action p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.next-bar {
+  display: grid;
+  gap: 8px;
+}
+.next-bar .meter {
+  font-size: 13px;
+}
+.trend .between {
+  gap: 10px;
 }
 .chart-row {
   grid-template-columns: minmax(0, 1.55fr) minmax(295px, 1fr);
@@ -126,29 +194,29 @@
   font-size: 13px;
   color: var(--muted);
 }
-@media (max-width: 1060px) {
-  .stat-row > section {
-    gap: 11px;
-    padding: 19px 16px;
+
+@media (max-width: 1100px) {
+  .start-panel {
+    grid-template-columns: 1fr;
   }
-  .stat-row .icon-tile {
-    width: 43px;
-    height: 43px;
+  .onboarding {
+    min-width: 0;
   }
-  .stat-row h2 {
+  .stat-line a {
+    padding: 18px;
+  }
+  .stat-line a span {
     font-size: 13px;
-  }
-  .stat-row strong {
-    font-size: 26px;
+    gap: 5px;
   }
 }
-@media (max-width: 790px) {
+@media (max-width: 800px) {
   .chart-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .history-controls {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .history-controls .search-input {
     grid-column: 1/-1;
@@ -156,49 +224,60 @@
   .history-controls .select-wrap select {
     font-size: 14px;
   }
+  .next-action {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .next-copy {
+    padding-left: 0;
+    border-left: none;
+  }
+  .stat-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-line a:nth-child(3) {
+    border-left: none;
+  }
+  .stat-line a:nth-child(n + 3) {
+    border-top: var(--border-thin);
+  }
 }
-@media (max-width: 620px) {
-  .stat-row {
-    gap: 7px;
+@media (max-width: 550px) {
+  .stat-line a {
+    padding: 15px 12px;
   }
-  .stat-row > section {
-    flex-direction: column;
-    gap: 13px;
-    align-items: flex-start;
-    padding: 13px 10px;
-    border-radius: 13px;
-  }
-  .stat-row .icon-tile {
-    width: 31px;
-    height: 31px;
-    border-radius: 9px;
-  }
-  .stat-row .icon-tile svg {
-    width: 17px;
-  }
-  .stat-row h2 {
+  .stat-line a span {
     font-size: 12px;
-    line-height: 1.25;
-    min-height: 30px;
-    max-width: 66px;
-  }
-  .stat-row strong {
-    font-size: clamp(19px, 5.35vw, 23px);
   }
   .history-controls {
-    gap: 8px;
-    padding: 13px;
+    gap: 7px;
+    padding: 12px;
   }
   .history-controls .select-wrap select {
     font-size: 13px;
   }
   .start-panel {
-    padding: 54px 20px;
+    padding: 22px 16px;
   }
-  .start-panel h2 {
-    font-size: 25px;
+  .start-content .btn {
+    width: 100%;
   }
-  .start-panel p {
-    font-size: 15px;
+  .onboarding {
+    padding: 13px;
+  }
+  .onboarding p,
+  .onboarding a {
+    font-size: 13px;
+  }
+  .trend-chart {
+    min-height: 205px;
+  }
+}
+@media (max-width: 365px) {
+  .history-controls {
+    grid-template-columns: 1fr;
+  }
+  .stat-line a span svg {
+    display: none;
   }
 }

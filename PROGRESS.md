@@ -7,10 +7,10 @@ V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4f
 - [x] 03 Google verification, linking and account migration
 - [x] 04 Private guest processing and saved account features
 - [x] 05 Homepage, demo and authentication
-- [ ] 06 Dashboard and resume workspace
+- [x] 06 Dashboard and resume workspace
 - [ ] 07 Results, roadmap and comparison
 - [ ] 08 History, settings, methodology and responsive interactions
 - [ ] 09 Regression, accessibility, visual review and performance
 - [ ] 10 Documentation, GitHub checks and delivery
 
-Homepage, auth, evidence maps, guest access and responsive benefits verified with eight focused browser tests, including 28 axe checks. Official Google button and popup tested on localhost. Manual Google consent remains unverified.
+10 Chrome workflows passed locally, including Ctrl/Cmd+K, onboarding, account theme sync, ten job editors, extracted skills, guest handoff and PDF. The real Google popup opened on localhost. A completed provider session is still pending.

@@ -1,0 +1,79 @@
+.progress-head {
+  display: grid;
+  grid-template-columns: 1fr minmax(200px, 30%);
+  gap: 20px;
+  align-items: center;
+}
+.path-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 16px;
+}
+.path-section h2 span {
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  background: var(--soft);
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+.path-step {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 16px 16px 20px;
+  border-top: var(--border-thin);
+}
+.path-step:first-child {
+  border-top: 0;
+}
+.path-step > div {
+  flex: 1;
+  min-width: 0;
+  padding-top: 9px;
+}
+.path-step p {
+  margin: 6px 0 10px;
+  max-width: 750px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.path-step .link {
+  font-size: 13px;
+}
+.path-check {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.path-check span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  border: 1.5px solid var(--muted);
+  color: var(--good);
+}
+.path-check:hover span {
+  border-color: var(--accent);
+}
+.path-check[aria-checked='true'] span {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+@media (max-width: 640px) {
+  .progress-head {
+    grid-template-columns: 1fr;
+  }
+  .path-step {
+    padding: 10px 6px 16px;
+    gap: 2px;
+  }
+  .path-step p {
+    font-size: 14px;
+  }
+}

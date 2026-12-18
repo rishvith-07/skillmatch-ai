@@ -192,9 +192,9 @@ export function Meter({
       <div className="meter-track">
         <motion.div
           initial={reduced ? false : { scaleX: 0 }}
-          animate={{ scaleX:(score??0)/100 }}
+          animate={{ scaleX: (score ?? 0) / 100 }}
           transition={{ duration: reduced ? 0 : 0.65, ease: 'easeOut' }}
-          style={{ background: color,transformOrigin:'left',width:'100%' }}
+          style={{ background: color, transformOrigin: 'left', width: '100%' }}
         />
       </div>
     </div>

@@ -1,117 +1,29 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
   ArrowRight,
   ArrowUpRight,
+  Bookmark,
   ChartNoAxesColumn,
-  ChartSpline,
   FileCheck2,
-  FileSearch,
-  ScanText,
+  ListChecks,
   Trophy,
+  Upload,
+  X,
+  CircleCheck,
+  FileText,
+  Circle,
 } from 'lucide-react'
-import { Alert, Empty, Loader, Meter } from '../components/Common'
+import { Alert, Loader, Meter } from '../components/Common'
 import { AnalyzeLink, EntryList, PageHeading } from '../components/WorkUI'
 import { Waves } from '../components/Waves'
-import { api, displayDate, percent } from '../services/api'
+import { api, percent } from '../services/api'
+import { usePreferences, useSteps } from '../services/saved'
 import { useWorkspace } from '../services/workspace'
-import type { DashboardData, Entry } from '../types'
+import type { DashboardData } from '../types'
 import '../styles/dashboard.css'
-
-function Trend({ items }: { items: Entry[] }) {
-  const [limit, setLimit] = useState(12)
-  const points = items.slice(-limit).map((item, i) => ({ ...item, number: i + 1 }))
-  return (
-    <section className="panel padded trend">
-      <div className="between flex-wrap">
-        <h2>Match trend</h2>
-        {items.length > 6 && (
-          <div className="switcher mini">
-            {[6, 12].map((n) => (
-              <button key={n} aria-pressed={limit === n} onClick={() => setLimit(n)}>
-                Last {n}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <p className="subtext">Estimated compatibility by analysis, oldest first</p>
-      {items.length < 2 ? (
-        <Empty icon={ChartSpline} title="One more to see a trend">
-          Your next analysis will add a second point.
-        </Empty>
-      ) : (
-        <div className="trend-chart">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <AreaChart
-              data={points.map(({ number, score }) => ({ number, score }))}
-              margin={{ right: 14, left: -7, top: 14, bottom: 0 }}
-              accessibilityLayer
-            >
-              <defs>
-                <linearGradient id="chartFade" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart)" stopOpacity=".24" />
-                  <stop offset="100%" stopColor="var(--chart)" stopOpacity=".01" />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 5" />
-              <XAxis
-                axisLine={false}
-                tickLine={false}
-                tickMargin={10}
-                tick={{ fontSize: 12, fill: 'var(--muted)' }}
-                dataKey="number"
-                tickFormatter={(i) => '#' + i}
-              />
-              <YAxis
-                width={50}
-                domain={[0, 100]}
-                ticks={[0, 25, 50, 75, 100]}
-                tickFormatter={(n) => n + '%'}
-                tick={{ fontSize: 12, fill: 'var(--muted)' }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                cursor={{ stroke: 'var(--line)' }}
-                content={({ active, payload }) => {
-                  const point = points[Number(payload?.[0]?.payload?.number) - 1]
-                  if (!active || !point) return null
-                  return (
-                    <div className="chart-tip panel">
-                      <strong>{point.role}</strong>
-                      <p>{displayDate(point.created_at)}</p>
-                      <b>{percent(point.score, 1)}</b>
-                    </div>
-                  )
-                }}
-              />
-              <Area
-                dataKey="score"
-                type="monotone"
-                stroke="var(--chart)"
-                strokeWidth={2.7}
-                fill="url(#chartFade)"
-                dot={{ r: 4, strokeWidth: 2.5, stroke: 'var(--chart)', fill: 'var(--paper)' }}
-                activeDot={{ r: 6 }}
-                isAnimationActive={false}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-          <ol className="sr-only">
-            {points.map((p) => (
-              <li key={p.id}>
-                {p.role}, {displayDate(p.created_at)}, {percent(p.score, 1)}
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-    </section>
-  )
-}
+const Trend = lazy(() => import('../components/Trend'))
 
 function FrequentSkills({ data }: { data: DashboardData }) {
   const [gaps, setGaps] = useState(true)
@@ -159,6 +71,128 @@ function FrequentSkills({ data }: { data: DashboardData }) {
   )
 }
 
+function Welcome() {
+  const { query, update } = usePreferences()
+  const hidden = query.data?.onboarding_dismissed
+  return (
+    <div className="stack">
+      <section className="start-panel panel">
+        <Waves />
+        <div className="start-content">
+          <div className="kicker">Your first report</div>
+          <h2>Bring a job description. See where you stand.</h2>
+          <p>Get a breakdown of your skill coverage and a list of projects to practice next.</p>
+          <div className="row flex-wrap">
+            <Link className="btn primary" to="/analyze">
+              <Upload size={16} />
+              Upload resume
+            </Link>
+            <Link className="btn secondary" to="/analyze?sample=1">
+              <FileText size={16} />
+              Use sample resume
+            </Link>
+          </div>
+          <Link className="link" to="/?demo=1">
+            Explore interactive demo <ArrowRight size={15} />
+          </Link>
+        </div>
+        {!hidden && (
+          <div className="onboarding panel padded">
+            <div className="between">
+              <h2>Getting started</h2>
+              <button
+                aria-label="Dismiss onboarding"
+                className="icon-btn"
+                disabled={update.isPending}
+                onClick={() => update.mutate({ onboarding_dismissed: true })}
+              >
+                <X size={17} />
+              </button>
+            </div>
+            <p>
+              <CircleCheck size={19} color="var(--good)" />
+              Set up your account
+            </p>
+            <Link to="/analyze">
+              <Circle size={19} />
+              Add your resume and a role
+            </Link>
+            <p>
+              <Circle size={19} />
+              Review your first match
+            </p>
+            <p>
+              <Circle size={19} />
+              Save a project to your roadmap
+            </p>
+          </div>
+        )}
+      </section>
+      {hidden && (
+        <button
+          className="link self-start"
+          onClick={() => update.mutate({ onboarding_dismissed: false })}
+        >
+          Show onboarding checklist
+        </button>
+      )}
+    </div>
+  )
+}
+
+function NextStep({ data }: { data: DashboardData }) {
+  const roadmap = useSteps()
+  const steps = roadmap.data ?? []
+  const done = steps.filter((t) => t.completed).length
+  const next = steps.find((t) => !t.completed)
+  const gap = data.missing[0]
+  const path = next ? '/roadmap' : gap ? '/skills' : '/compare'
+  return (
+    <section className="panel padded next-action">
+      <div className="next-label">
+        <ListChecks size={19} /> Next step
+      </div>
+      <div className="next-copy">
+        <h2>
+          {next
+            ? 'Continue practicing ' + next.skill
+            : gap
+              ? 'Build evidence for ' + gap.name
+              : 'Compare a new role'}
+        </h2>
+        <p>
+          {next
+            ? next.project
+            : gap
+              ? gap.name +
+                ' was missing in ' +
+                gap.count +
+                ' of your last ' +
+                data.sample_size +
+                ' ' +
+                (data.sample_size === 1 ? 'report.' : 'reports.')
+              : 'See which job makes the most of your skills.'}
+        </p>
+      </div>
+      <div className="next-bar">
+        {steps.length > 0 ? (
+          <Meter
+            name="Roadmap"
+            score={(done * 100) / steps.length}
+            color="var(--chart-2)"
+            extra={done + ' / ' + steps.length}
+          />
+        ) : (
+          <p>No saved steps yet</p>
+        )}
+        <Link to={path} className="link">
+          {next ? 'Open roadmap' : gap ? 'Review skill gaps' : 'Compare roles'} <ArrowRight size={16} />
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 export default function Dashboard() {
   const { account } = useWorkspace()
   const query = useQuery({
@@ -166,61 +200,54 @@ export default function Dashboard() {
     queryFn: () => api<DashboardData>('/dashboard'),
   })
   if (query.error) return <Alert error={query.error} retry={() => query.refetch()} />
-  if (!query.data) return <Loader />
+  if (!query.data) return <Loader text="Loading your dashboard…" />
   const data = query.data
   const stats = [
-    [FileCheck2, 'Total analyses', data.total],
-    [ChartNoAxesColumn, 'Average match', percent(data.average, 1)],
-    [Trophy, 'Best match', percent(data.best, 1)],
+    [FileCheck2, 'Total analyses', data.total, '/history'],
+    [ChartNoAxesColumn, 'Average match', percent(data.average, 1), '/history'],
+    [Trophy, 'Best match', percent(data.best, 1), '/history?sort=highest'],
+    [Bookmark, 'Favorites', data.favorites, '/favorites'],
   ] as const
-  const first = account.name.split(/\s+/)[0]
   return (
     <>
       <PageHeading
-        title={(data.total ? 'Welcome back, ' : 'Welcome, ') + first}
+        title={(data.total ? 'Welcome back, ' : 'Welcome, ') + account.name.split(/\s+/)[0]}
         subtitle={
           data.total
-            ? 'Here’s how your resume lines up with the roles you’ve explored.'
+            ? 'Your saved roles, skill gaps and practice progress.'
             : 'Your personal resume analysis workspace.'
         }
       >
-        {!!data.total && <AnalyzeLink />}
+        {!!data.total && <AnalyzeLink title="Analyze resume" />}
       </PageHeading>
-      {data.total === 0 ? (
-        <section className="start-panel panel">
-          <Waves />
-          <div className="icon-tile">
-            <ScanText size={26} />
-          </div>
-          <h2>Start with one job you’re excited about.</h2>
-          <p>
-            Add your resume and a job description to see your estimated match, skill gaps and a personal
-            action plan.
-          </p>
-          <AnalyzeLink title="Analyze my resume" />
-          <Link to="/compare" className="link">
-            Compare multiple jobs <ArrowRight size={16} />
-          </Link>
-        </section>
+      {!data.total ? (
+        <Welcome />
       ) : (
-        <div className="stack">
-          <div className="stat-row">
-            {stats.map(([Icon, label, value]) => (
-              <section key={label} className="panel">
-                <span className="icon-tile">
-                  <Icon size={22} />
+        <div className="stack dashboard-v2">
+          <div className="stat-line panel">
+            {stats.map(([Icon, label, value, path]) => (
+              <Link key={label} to={path}>
+                <span>
+                  <Icon size={17} />
+                  {label}
                 </span>
-                <div>
-                  <h2>{label}</h2>
-                  <strong>{value}</strong>
-                </div>
-              </section>
+                <strong>{value}</strong>
+              </Link>
             ))}
           </div>
           <div className="chart-row">
-            <Trend items={data.trend} />
+            <Suspense
+              fallback={
+                <div className="panel">
+                  <Loader compact text="Loading your chart…" />
+                </div>
+              }
+            >
+              <Trend items={data.trend} />
+            </Suspense>
             <FrequentSkills data={data} />
           </div>
+          <NextStep data={data} />
           <section className="panel">
             <div className="panel-title">
               <h2>Recent analyses</h2>
@@ -228,13 +255,7 @@ export default function Dashboard() {
                 View history <ArrowRight size={15} />
               </Link>
             </div>
-            {data.recent.length ? (
-              <EntryList items={data.recent} />
-            ) : (
-              <Empty icon={FileSearch} title="Nothing saved yet">
-                New analyses appear here.
-              </Empty>
-            )}
+            <EntryList items={data.recent} />
           </section>
         </div>
       )}

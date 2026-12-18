@@ -1,26 +1,35 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { FileInput, LoaderCircle, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react'
 import { JobEditor, ResumeEditor } from '../components/Editors'
-import { Alert } from '../components/Common'
+import { Alert, Loader } from '../components/Common'
 import { PageHeading } from '../components/WorkUI'
 import { useDesk, storeReports } from '../services/guest'
 import { api, useDemo } from '../services/api'
-import type { Job, Saved, Snapshot } from '../types'
+import type { Job, Saved, Snapshot, Demo } from '../types'
 
 const empty: Job = { role: '', company: '', description: '' }
 
 export default function Analyze() {
+  const [params] = useSearchParams()
+  const demo = useDemo()
+  const sample = params.get('sample') === '1'
+  if (sample && demo.isPending) return <Loader text="Opening the sample…" />
+  if (sample && demo.error) return <Alert error={demo.error} retry={() => demo.refetch()} />
+  return <Editor initial={sample ? demo.data : undefined} />
+}
+
+function Editor({ initial }: { initial?: Demo }) {
   const { account, setDraft, guest, memory } = useDesk()
-  const [resume, edit] = useState(''),
-    [job, editJob] = useState(empty)
+  const [resume, edit] = useState(initial?.resume ?? ''),
+    [job, editJob] = useState(initial?.examples[0].job ?? empty)
   const [busy, setBusy] = useState(false),
     [parsing, setParsing] = useState(false)
   const [attempted, attempt] = useState(false)
   const [error, setError] = useState<unknown>()
   const [revision, reset] = useState(0)
-  const [sample, isSample] = useState(false)
+  const [sample, isSample] = useState(!!initial)
   const navigate = useNavigate(),
     cache = useQueryClient(),
     demo = useDemo()
@@ -63,7 +72,14 @@ export default function Analyze() {
   }
   return (
     <>
-      <PageHeading title="New analysis" subtitle="Compare your resume with a single opportunity.">
+      <PageHeading
+        title="New analysis"
+        subtitle={
+          guest
+            ? 'Guest analysis · Compare a resume with a single opportunity.'
+            : 'Account analysis · Your report will be available in History.'
+        }
+      >
         {demo.data && !resume && !job.description && (
           <button
             type="button"
@@ -80,7 +96,15 @@ export default function Analyze() {
           Reset
         </button>
       </PageHeading>
-      <form className="stack" onSubmit={submit}>
+      <form className="stack analysis-composer" onSubmit={submit} aria-busy={busy}>
+        {(busy || parsing) && (
+          <p role="status" className="processing-note">
+            <LoaderCircle size={18} className="spin" />
+            {parsing
+              ? 'Extracting text from your file…'
+              : 'Comparing the resume and role. Calculating coverage and similarity…'}
+          </p>
+        )}
         {sample && (
           <p className="note">
             Fictional demo inputs.{' '}

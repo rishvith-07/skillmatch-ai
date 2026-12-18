@@ -1,3 +1,6 @@
+import { AppearancePicker, Feedback } from '../components/AccountControls'
+import { Commands } from '../components/Commands'
+import { Bookmark, Route as RoadmapIcon } from 'lucide-react'
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import * as Dialog from '@radix-ui/react-dialog'
 import * as Menu from '@radix-ui/react-dropdown-menu'
@@ -21,7 +24,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { Brand, ThemeButton } from '../components/Brand'
+import { Brand } from '../components/Brand'
 import { Alert, Loader } from '../components/Common'
 import { useLogout, useSession } from '../services/api'
 import type { Draft, WorkspaceContext } from '../services/workspace'
@@ -30,10 +33,12 @@ import '../styles/workspace.css'
 
 const navigation = [
   ['Dashboard', '/dashboard', LayoutDashboard],
-  ['Skill gaps', '/skills', Target],
   ['Compare jobs', '/compare', ArrowLeftRight],
+  ['Skill gaps', '/skills', Target],
   ['Model comparison', '/models', Boxes],
   ['History', '/history', History],
+  ['Favorites', '/favorites', Bookmark],
+  ['Roadmap', '/roadmap', RoadmapIcon],
 ] as const
 const extra = [
   ['Methodology', '/methodology', BookOpen],
@@ -43,6 +48,8 @@ const titles: Record<string, string> = {
   ...Object.fromEntries([...navigation, ...extra].map(([label, path]) => [path, label])),
   '/analyze': 'New analysis',
 }
+
+const actions = [['New analysis', '/analyze', Plus], ...navigation, ...extra] as const
 
 function Side({
   close,
@@ -93,7 +100,12 @@ function Side({
           <Plus size={19} />
           <span>New analysis</span>
         </Link>
-        <nav aria-label="Workspace">{navigation.map(renderLink)}</nav>
+        <nav aria-label="Workspace">
+          {!compact && <span className="nav-heading">Workspace</span>}
+          {navigation.slice(0, 4).map(renderLink)}
+          {!compact && <span className="nav-heading">Library</span>}
+          {navigation.slice(4).map(renderLink)}
+        </nav>
         <nav aria-label="More" className="side-bottom">
           {extra.map(renderLink)}
           {collapse && (
@@ -178,45 +190,47 @@ function AccountSpace({ account }: { account: Account }) {
     updateAccount: (user) => sessionClient.setQueryData(['session'], user),
   }
   return (
-    <div className={'workspace' + (compact ? ' compact-side' : '')}>
-      <a href="#work" className="skip-link">
-        Skip to content
-      </a>
-      <aside className="desktop-side">
-        <Side compact={compact} collapse={() => setCompact(!compact)} />
-      </aside>
-      <div className="work-area">
-        <header className="work-header">
-          <div className="work-breadcrumb">
-            <Dialog.Root open={mobile} onOpenChange={showMobile}>
-              <Dialog.Trigger aria-label="Open navigation" className="icon-btn mobile-side-trigger">
-                <MenuIcon size={21} />
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Overlay className="overlay" />
-                <Dialog.Content className="mobile-drawer" aria-describedby={undefined}>
-                  <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-                  <Side close={() => showMobile(false)} />
-                </Dialog.Content>
-              </Dialog.Portal>
-            </Dialog.Root>
-            <Link to="/dashboard">Workspace</Link>
-            <ChevronRight size={14} />
-            <span>{titles[pathname] ?? 'Match results'}</span>
-          </div>
-          <div className="work-tools">
-            <ThemeButton />
-            <UserMenu account={account} onLogout={() => void logout().catch(setError)} />
-          </div>
-        </header>
-        <main id="work" className="work-content">
-          {!!error && <Alert error={error} />}
-          <QueryClientProvider client={privateClient}>
+    <QueryClientProvider client={privateClient}>
+      <div className={'workspace' + (compact ? ' compact-side' : '')}>
+        <a href="#work" className="skip-link">
+          Skip to content
+        </a>
+        <aside className="desktop-side">
+          <Side compact={compact} collapse={() => setCompact(!compact)} />
+        </aside>
+        <div className="work-area">
+          <header className="work-header">
+            <div className="work-breadcrumb">
+              <Dialog.Root open={mobile} onOpenChange={showMobile}>
+                <Dialog.Trigger aria-label="Open navigation" className="icon-btn mobile-side-trigger">
+                  <MenuIcon size={21} />
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Overlay className="overlay" />
+                  <Dialog.Content className="mobile-drawer" aria-describedby={undefined}>
+                    <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+                    <Side close={() => showMobile(false)} />
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
+              <Link to="/dashboard">Workspace</Link>
+              <ChevronRight size={14} />
+              <span>{titles[pathname] ?? 'Match results'}</span>
+            </div>
+            <div className="work-tools">
+              <Commands items={actions} />
+              <AppearancePicker />
+              <UserMenu account={account} onLogout={() => void logout().catch(setError)} />
+            </div>
+          </header>
+          <main id="work" className="work-content">
+            {!!error && <Alert error={error} />}
             <Outlet context={value} />
-          </QueryClientProvider>
-        </main>
+            <Feedback />
+          </main>
+        </div>
       </div>
-    </div>
+    </QueryClientProvider>
   )
 }
 

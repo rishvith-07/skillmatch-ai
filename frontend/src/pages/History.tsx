@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, History as HistoryIcon, Search, SearchX } from 'lucide-react'
@@ -21,9 +22,10 @@ const bands = [
   { value: 'limited', label: 'Limited · <45%' },
 ]
 const pageSize = 10
-export default function History() {
+export default function History({ favorites = false }: { favorites?: boolean }) {
+  const [paramsFromRoute] = useSearchParams()
   const [search, setSearch] = useState(''),
-    [sort, setSort] = useState('newest'),
+    [sort, setSort] = useState(paramsFromRoute.get('sort') === 'highest' ? 'highest' : 'newest'),
     [band, setBand] = useState('all'),
     [page, setPage] = useState(1)
   const [target, confirm] = useState<Summary | null>(null)
@@ -31,13 +33,14 @@ export default function History() {
   const client = useQueryClient()
   const params = new URLSearchParams({
     q: search,
+    favorites_only: String(favorites),
     sort,
     band,
     page: String(page),
     limit: String(pageSize),
   })
   const query = useQuery({
-    queryKey: ['account', 'history', search, sort, band, page],
+    queryKey: ['account', 'history', favorites, search, sort, band, page],
     queryFn: () => api<HistoryData>('/analyses?' + params),
   })
   const data = query.data
@@ -55,7 +58,14 @@ export default function History() {
   }
   return (
     <>
-      <PageHeading title="Analysis history" subtitle="Revisit your saved matches or download a report.">
+      <PageHeading
+        title={favorites ? 'Favorite opportunities' : 'Analysis history'}
+        subtitle={
+          favorites
+            ? 'Your shortlist of bookmarked roles. Removing a bookmark keeps the original report.'
+            : 'Find a saved report by role, company or compatibility.'
+        }
+      >
         <AnalyzeLink />
       </PageHeading>
       <div className="panel">
@@ -137,6 +147,15 @@ export default function History() {
             </button>
             .
           </Empty>
+        ) : favorites ? (
+          <Empty
+            icon={HistoryIcon}
+            title="Your shortlist is empty"
+            action="Browse history"
+            to="/history"
+          >
+            Bookmark the opportunities you want to revisit.
+          </Empty>
         ) : (
           <Empty icon={HistoryIcon} title="No saved reports" action="Analyze a resume">
             Your completed analyses will be available here.
@@ -147,7 +166,7 @@ export default function History() {
         <ConfirmDelete
           title="Delete analysis?"
           description={
-            'This permanently removes the saved result for ' +
+            'This removes the report, favorite and related roadmap steps for ' +
             target.role +
             (target.company ? ' at ' + target.company : '') +
             '.'

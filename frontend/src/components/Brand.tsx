@@ -20,7 +20,13 @@ function subscribe(callback: () => void) {
 }
 
 const options = { system: Monitor, light: Sun, dark: Moon }
-export function ThemeButton({ label = false }: { label?: boolean }) {
+export function ThemeButton({
+  label = false,
+  onPick,
+}: {
+  label?: boolean
+  onPick?: (choice: Appearance) => void
+}) {
   const value = useSyncExternalStore(
     subscribe,
     () => (document.documentElement.dataset.appearance ?? 'system') as Appearance,
@@ -41,7 +47,11 @@ export function ThemeButton({ label = false }: { label?: boolean }) {
       <select
         aria-label="Appearance"
         value={value}
-        onChange={(event) => setTheme(event.target.value as Appearance)}
+        onChange={(event) => {
+          const choice = event.target.value as Appearance
+          setTheme(choice)
+          onPick?.(choice)
+        }}
       >
         <option value="light">Light</option>
         <option value="dark">Dark</option>

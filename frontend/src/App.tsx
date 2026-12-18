@@ -17,6 +17,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'))
 const History = lazy(() => import('./pages/History'))
 const Analyze = lazy(() => import('./pages/Analyze'))
 const Results = lazy(() => import('./pages/Results'))
+const Roadmap = lazy(() => import('./pages/Roadmap'))
 const Skills = lazy(() => import('./pages/Skills'))
 const Models = lazy(() => import('./pages/Models'))
 const Compare = lazy(() => import('./pages/Compare'))
@@ -108,7 +109,9 @@ export default function App() {
           </Route>
           <Route element={<Workspace />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/history" element={<History />} />
+            <Route path="/history" element={<History key="all" />} />
+            <Route path="/favorites" element={<History key="favorites" favorites />} />
+            <Route path="/roadmap" element={<Roadmap />} />
             <Route path="/analyze" element={<Analyze />} />
             <Route path="/results/:id" element={<Results />} />
             <Route path="/skills" element={<Skills />} />

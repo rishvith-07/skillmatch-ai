@@ -13,7 +13,7 @@ import {
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ThemeButton } from '../components/Brand'
+import { AppearancePicker } from '../components/AccountControls'
 import { Alert } from '../components/Common'
 import { GoogleButton } from '../components/GoogleButton'
 import { useGoogle } from '../services/google'
@@ -301,9 +301,9 @@ export default function Settings() {
               <Palette />
               <h2>Appearance</h2>
             </div>
-            <p className="subtext">Saved on this device.</p>
+            <p className="subtext">Sync light, dark or system mode across your account.</p>
           </div>
-          <ThemeButton label />
+          <AppearancePicker label />
         </section>
         <section className="panel padded between">
           <div>
@@ -312,7 +312,8 @@ export default function Settings() {
               <h2>Delete saved analyses</h2>
             </div>
             <p className="subtext">
-              Remove all your saved reports and excerpts. Your account stays active.
+              Remove all reports, excerpts, favorites and related roadmap steps. Your account stays
+              active.
             </p>
             {removed && <Success text="Your saved history is empty." />}
           </div>
