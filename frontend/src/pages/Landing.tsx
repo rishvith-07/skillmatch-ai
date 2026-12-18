@@ -4,23 +4,28 @@ import {
   ChartNoAxesColumn,
   ChevronDown,
   FileUp,
-  Layers3,
-  ListChecks,
   LockKeyhole,
   Play,
   ScanText,
   ShieldCheck,
   Sparkles,
-  Split,
-  Target,
   Waypoints,
+  ListChecks,
+  Fingerprint,
+  Layers3,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PublicFooter, PublicNav } from '../components/PublicNav'
 import { Preview } from '../components/Preview'
+import { Benefits } from '../components/Benefits'
+import { GoogleButton } from '../components/GoogleButton'
 import { Waves } from '../components/Waves'
 import { Tag } from '../components/Common'
-import { useDemo, useSession } from '../services/api'
+import { useFinishAuth } from '../services/finishAuth'
+import { percent, useDemo, useSession } from '../services/api'
+import { signals, signalInfo } from '../services/methods'
+import * as motion from 'motion/react-m'
+import { useReducedMotion } from 'motion/react'
 
 const steps = [
   [
@@ -46,7 +51,7 @@ const faq = [
   ],
   [
     'Can I try SkillMatch without an account?',
-    'Yes. Use the interactive demo to switch between three roles, inspect the fictional input texts and explore the results. Sign in to analyze your own documents and save your work.',
+    'Yes. Use your own resume as a guest, or explore three fictional roles in the demo. Guest results clear when you refresh or after an hour. Sign in only if you want to save a result.',
   ],
   [
     'Which file types can I upload?',
@@ -54,11 +59,11 @@ const faq = [
   ],
   [
     'What happens to my resume?',
-    'Your file is processed on the application server and discarded. Your account stores the derived results and short supporting excerpts. You can disable excerpts for future analyses and delete saved reports in Settings.',
+    'Your file is processed on the application server and discarded. If signed in, your account stores the derived results and short supporting excerpts. You can disable excerpts for future analyses and delete saved reports in Settings.',
   ],
   [
     'Can I compare more than one job?',
-    'Yes. Compare two to six job descriptions with the same resume. Review the ranking and open each role’s full score, gaps and recommendations.',
+    'Yes. Compare up to three jobs as a guest or ten with a free account with the same resume. Review the ranking and open each role’s full score, gaps and recommendations.',
   ],
   [
     'Do I need an AI subscription?',
@@ -91,155 +96,277 @@ function SkillExample({ index }: { index: number }) {
       <div className="project-box">
         <span>
           <Sparkles size={16} />
-          {chosen.importance} · Project idea
+          {chosen.importance} · Practice project
         </span>
         <p>{chosen.project}</p>
       </div>
     </div>
   )
 }
+
+function SignalExplorer({ index }: { index: number }) {
+  const demo = useDemo()
+  const [selected, choose] = useState(0)
+  const signal = signals[selected]
+  const component = demo.data?.examples[index]?.result.components[signal]
+  return (
+    <div className="engine-display">
+      <div className="engine-tabs">
+        {signals.map((name, i) => (
+          <button key={name} type="button" aria-pressed={selected === i} onClick={() => choose(i)}>
+            <span>{signalInfo[name].label}</span>
+            <b>{percent(demo.data?.examples[index]?.result.components[name].score, 1)}</b>
+          </button>
+        ))}
+      </div>
+      <div className="engine-info" aria-live="polite">
+        <Layers3 size={24} />
+        <h3>{signalInfo[signal].label}</h3>
+        <p>
+          {component?.score == null
+            ? 'Unavailable in this example. Its weight is shared among the available signals.'
+            : signalInfo[signal].description}
+        </p>
+        {component && (
+          <div>
+            <b>{Number(component.points.toFixed(1))}</b> points toward the score
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 export default function Landing() {
   const { data: user } = useSession()
+  const { data: demo } = useDemo()
   const [index, select] = useState(0)
   const [open, show] = useState(false)
-  const destination = user ? '/analyze' : '/register'
+  const [view, setView] = useState<'gaps' | 'compare'>('gaps')
+  const finish = useFinishAuth()
+  const reduced = useReducedMotion()
+  const destination = user ? '/analyze' : '/guest/analyze'
+  const ranked = demo?.examples
+    .map((row, id) => ({ ...row, id }))
+    .sort((a, b) => b.result.score - a.result.score)
+  const role = demo?.examples[index]?.job.role
   return (
     <div className="marketing">
       <PublicNav />
       <main id="content">
-        <section className="hero" id="product">
+        <section id="product" className="hero">
           <Waves />
           <div className="public-width hero-grid">
             <div className="hero-copy">
-              <span className="eyebrow">
-                <Sparkles size={15} fill="currentColor" /> AI-powered resume matching
-              </span>
+              <div className="kicker">
+                <span className="signal-glyph" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                AI resume matching
+              </div>
               <h1>
-                Find your fit.
-                <br />
-                <span>Close the gaps.</span>
+                See how your <br />
+                resume fits <br />
+                <em>the role.</em>
               </h1>
               <p>
-                Compare your resume with any job description. See what matches, what’s missing, and where
-                to improve.
+                Compare your resume with any job description. Find your strongest matches, uncover
+                missing skills and see the evidence behind your score.
               </p>
               <div className="hero-actions">
-                <Link to={destination} className="btn primary large">
-                  Analyze my resume <ArrowRight size={19} />
+                <Link className="btn primary large" to={destination}>
+                  {user ? 'Analyze resume' : 'Analyze Resume Free'} <ArrowRight size={18} />
                 </Link>
-                <button type="button" className="btn secondary large" onClick={() => show(true)}>
-                  <Play size={16} fill="currentColor" /> Try live demo
+                <button type="button" onClick={() => show(true)} className="btn secondary large">
+                  <Play size={15} fill="currentColor" />
+                  Explore Live Demo
                 </button>
               </div>
               <div className="trust">
-                <LockKeyhole size={15} /> Private by design <span /> No credit card required
+                <LockKeyhole size={15} />
+                {user ? 'Signed in · Reports save to your history' : 'No account required'}
+                <i /> PDF, DOCX or TXT
               </div>
+              {!user && <GoogleButton onSuccess={finish} quiet />}
             </div>
             <div className="hero-report">
               <Preview index={index} onSelect={select} open={open} onOpenChange={show} />
             </div>
           </div>
         </section>
-        <section className="workflow public-width public-section" id="how-it-works">
-          <div className="section-intro">
-            <span>How it works</span>
-            <h2>From resume to roadmap in three steps.</h2>
+        <section id="how-it-works" className="public-width public-section workflow">
+          <div>
+            <div className="kicker">How it works</div>
+            <h2>From job post to action plan.</h2>
           </div>
-          <ol>
-            {steps.map(([Icon, title, description], i) => (
-              <li key={title}>
-                <div className="step-icon">
-                  <Icon size={26} />
+          <div className="steps">
+            {steps.map(([Icon, title, body], i) => (
+              <motion.div
+                key={title}
+                initial={reduced ? false : { y: 14 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ delay: i * 0.08, duration: 0.4 }}
+              >
+                <div className="step-no">
+                  <Icon size={22} />
                   <span>0{i + 1}</span>
                 </div>
                 <h3>{title}</h3>
-                <p>{description}</p>
-              </li>
+                <p>{body}</p>
+              </motion.div>
             ))}
-          </ol>
-        </section>
-        <section id="features" className="features">
-          <div className="public-width public-section">
-            <div className="feature-focus">
-              <div>
-                <div className="section-intro">
-                  <span>Features</span>
-                  <h2>Know what to work on next.</h2>
-                </div>
-                <p>
-                  Go beyond a single number. Check which requirements your resume supports and get
-                  practice ideas for the skills you want to build.
-                </p>
-                <Link className="link" to={destination}>
-                  Explore my skill gaps <ArrowRight size={16} />
-                </Link>
-              </div>
-              <SkillExample key={index} index={index} />
-            </div>
-            <div className="feature-strip">
-              <div>
-                <Split />
-                <h3>Compare opportunities</h3>
-                <p>Rank up to six roles with the same resume and see what drives the differences.</p>
-              </div>
-              <div>
-                <ListChecks />
-                <h3>Trace the evidence</h3>
-                <p>See the resume section and job requirement behind each recognized skill.</p>
-              </div>
-              <div>
-                <Layers3 />
-                <h3>Keep a record</h3>
-                <p>Return to previous analyses or download a personal PDF with your next steps.</p>
-              </div>
-            </div>
           </div>
         </section>
-        <section className="assurance public-width public-section">
+        <section id="features" className="engine">
+          <div className="public-width public-section">
+            <div className="engine-title">
+              <div>
+                <div className="kicker">Matching engine</div>
+                <h2>One score you can take apart.</h2>
+              </div>
+              <p>
+                Explore each signal for the {role || 'sample'} role. The hybrid score combines skill
+                coverage, wording and meaning.{' '}
+                <Link className="link" to="/methodology">
+                  Read the methodology <ArrowRight size={15} />
+                </Link>
+              </p>
+            </div>
+            <SignalExplorer index={index} />
+          </div>
+        </section>
+        <section className="public-width public-section landing-split">
           <div>
-            <Waypoints />
-            <h2>Every score explained.</h2>
+            <div className="kicker">Plan your next move</div>
+            <h2>What would make a difference?</h2>
+            <div className="feature-picks">
+              <button onClick={() => setView('gaps')} aria-pressed={view === 'gaps'}>
+                <ListChecks />
+                <span>
+                  <strong>Build the missing skills</strong>Pick a gap to see a practical project you can
+                  work on.
+                </span>
+              </button>
+              <button onClick={() => setView('compare')} aria-pressed={view === 'compare'}>
+                <Waypoints />
+                <span>
+                  <strong>Compare opportunities</strong>Rank roles against the same resume and inspect
+                  each result.
+                </span>
+              </button>
+            </div>
+          </div>
+          <div className="feature-stage">
+            {view === 'gaps' ? (
+              <SkillExample key={index} index={index} />
+            ) : (
+              <div className="panel sample-ranked">
+                <h3>One resume, three roles</h3>
+                <p>Maya Chen · Fictional demo</p>
+                {ranked?.map((row) => (
+                  <button
+                    key={row.id}
+                    onClick={() => {
+                      select(row.id)
+                      show(true)
+                    }}
+                  >
+                    <span>{row.job.role}</span>
+                    <b>{percent(row.result.score, 1)}</b>
+                    <i>
+                      <motion.span
+                        initial={reduced ? false : { scaleX: 0 }}
+                        whileInView={{ scaleX: row.result.score / 100 }}
+                        viewport={{ once: true }}
+                      />
+                    </i>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+        <section id="access" className="access-section">
+          <div className="public-width public-section landing-split">
+            <div>
+              <div className="kicker">Guest vs Account</div>
+              <h2>Start as a guest. Save when you’re ready.</h2>
+              <p>
+                Analyze your resume without creating an account. A free account lets you save results,
+                track progress and compare more opportunities.
+              </p>
+              <div className="hero-actions">
+                {user ? (
+                  <Link to="/dashboard" className="btn primary">
+                    Open dashboard
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/register" className="btn primary">
+                      Create Free Account <ArrowRight size={16} />
+                    </Link>
+                    <Link to="/guest/analyze" className="btn secondary">
+                      Continue as Guest
+                    </Link>
+                  </>
+                )}
+              </div>
+              {!user && (
+                <Link className="link access-login" to="/login">
+                  Sign in <ArrowRight size={15} />
+                </Link>
+              )}
+            </div>
+            <Benefits />
+          </div>
+        </section>
+        <section className="public-width assurance">
+          <div>
+            <Fingerprint />
+            <h3>Your content stays private</h3>
             <p>
-              Inspect the impact of skill coverage, text overlap and semantic similarity. Scores estimate
-              compatibility and cannot predict hiring decisions.
+              Files are discarded after parsing. Guest results stay in this tab for up to one hour and
+              clear on refresh.
             </p>
-            <Link className="link" to="/methodology">
-              Read our methodology <ArrowRight size={16} />
-            </Link>
           </div>
           <div>
             <ShieldCheck />
-            <h2>Your data stays yours.</h2>
+            <h3>You decide what stays</h3>
             <p>
-              Documents are processed on the app server without third-party AI calls. Uploaded files are
-              discarded. You control saved evidence and can delete your results.
+              Control saved excerpts or delete reports in Settings. Matching runs on the SkillMatch
+              server.
             </p>
+            <Link to="/methodology#privacy" className="link">
+              Read about privacy <ArrowRight size={15} />
+            </Link>
           </div>
         </section>
-        <section className="faq public-width public-section" id="faq">
-          <div className="section-intro">
-            <span>FAQ</span>
-            <h2>Questions, answered.</h2>
+        <section id="faq" className="faq public-width public-section">
+          <div>
+            <div className="kicker">FAQ</div>
+            <h2>Good to know.</h2>
           </div>
           <div>
-            {faq.map(([q, a]) => (
-              <details key={q}>
-                <summary className="between">
-                  {q}
+            {faq.map(([question, answer]) => (
+              <details key={question}>
+                <summary>
+                  {question}
                   <ChevronDown size={19} />
                 </summary>
-                <p>{a}</p>
+                <p>{answer}</p>
               </details>
             ))}
           </div>
         </section>
-        <section className="public-width">
-          <div className="end-cta">
-            <Waves />
-            <Target size={32} />
-            <h2>How well does your resume fit?</h2>
-            <Link to={destination} className="btn primary large">
-              Analyze my resume <ArrowRight size={18} />
+        <section className="end-cta">
+          <div className="public-width">
+            <h2>Bring a role you’re excited about.</h2>
+            <Link to={destination} className="btn large">
+              Analyze Resume Free <ArrowRight size={18} />
             </Link>
           </div>
         </section>

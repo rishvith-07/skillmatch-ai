@@ -1,4 +1,6 @@
-import { useState, useSyncExternalStore } from 'react'
+import { EvidenceMap } from './EvidenceMap'
+import { percent } from '../services/api'
+import { useState } from 'react'
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -43,7 +45,7 @@ function JobPicker({
       </div>
       <span className="demo-label">
         <span />
-        Demo
+        Live demo
       </span>
     </div>
   )
@@ -60,57 +62,66 @@ function ScorePreview({ example }: { example: Example }) {
         <Meter
           name={components.semantic.score == null ? 'Text similarity' : 'Semantic match'}
           score={components.semantic.score ?? components.tfidf.score}
-          color="#8d75f5"
+          color="var(--violet)"
         />
       </div>
     </div>
   )
 }
 
-const narrow = '(max-width: 480px), (min-width: 801px) and (max-width: 990px)'
-function listen(callback: () => void) {
-  const media = matchMedia(narrow)
-  media.addEventListener('change', callback)
-  return () => media.removeEventListener('change', callback)
-}
-function PreviewTags({
-  example,
-  matched,
-  expand,
-}: {
-  example: Example
-  matched: boolean
-  expand?: () => void
-}) {
-  const list = example.result.skills.filter((skill) => skill.matched === matched)
-  const compact = useSyncExternalStore(listen, () => matchMedia(narrow).matches)
-  const shown = expand ? list.slice(0, matched ? (compact ? 3 : 4) : compact ? 2 : 3) : list
+function PreviewTags({ example, matched }: { example: Example; matched: boolean }) {
+  const list = example.result.skills.filter((s) => s.matched === matched)
   return (
     <div className="preview-tags">
-      <div>
-        {matched ? 'Matched skills' : 'Skill gaps'} <span>{list.length}</span>
-      </div>
+      <h3>
+        {matched ? 'Matched skills' : 'Skill gaps'} · {list.length}
+      </h3>
       <div className="tag-list">
-        {shown.map((item) => (
+        {list.map((item) => (
           <Tag key={item.name} name={item.name} matched={matched} />
         ))}
-        {list.length === 0 && (
-          <span className="muted text-sm">
-            {matched ? 'No skills in common' : 'All listed skills matched'}
-          </span>
-        )}
-        {shown.length < list.length && (
-          <button
-            className="tag more-tag"
-            type="button"
-            onClick={expand}
-            aria-label={'Show all ' + (matched ? 'matched skills' : 'skill gaps')}
-          >
-            +{list.length - shown.length}
-          </button>
-        )}
+        {!list.length && <p>{matched ? 'No skills in common' : 'All listed skills matched'}</p>}
       </div>
     </div>
+  )
+}
+
+function SnapshotView({ example }: { example: Example }) {
+  const { result } = example
+  const count = result.skills.filter((skill) => skill.matched).length
+  const semantic = result.components.semantic.score
+  return (
+    <>
+      <div className="preview-stats">
+        <div role="img" aria-label={'Match score ' + percent(result.score, 1)} className="preview-score">
+          <span>Match score</span>
+          <strong>
+            {Number(result.score.toFixed(1))}
+            <small>%</small>
+          </strong>
+          <div className="segments" aria-hidden>
+            <i style={{ width: result.score + '%' }} />
+          </div>
+        </div>
+        <div className="preview-metrics">
+          <div>
+            <i />
+            {count} matched
+          </div>
+          <div>
+            <i />
+            {result.skills.length - count} missing
+          </div>
+          <div>
+            <i />
+            {semantic == null
+              ? percent(result.components.tfidf.score) + ' TF-IDF'
+              : percent(semantic) + ' semantic'}
+          </div>
+        </div>
+      </div>
+      <EvidenceMap skills={result.skills} />
+    </>
   )
 }
 
@@ -155,22 +166,19 @@ export function Preview({
     )
   }
   const example = demo.data.examples[index]
+  if (!example) return null
   const picker = <JobPicker index={index} demo={demo.data} onSelect={onSelect} />
   const score = <ScorePreview example={example} />
   return (
     <>
       <div className={'preview-card' + (condensed ? ' condensed' : '')}>
         {picker}
-        {score}
-        <div className="preview-details">
-          <PreviewTags example={example} expand={expand} matched />
-          <PreviewTags example={example} expand={expand} matched={false} />
-        </div>
+        <SnapshotView key={index} example={example} />
         {example.result.semantic_model === null && (
           <p className="baseline-note">Semantic model offline · Baseline estimate</p>
         )}
         <button type="button" className="preview-link" onClick={expand}>
-          View full analysis <ArrowRight size={16} />
+          Explore this report <ArrowRight size={16} />
         </button>
       </div>
       <Modal
@@ -228,7 +236,7 @@ export function Preview({
               </p>
             </>
           )}
-          <Link className="btn primary" to={user ? '/analyze' : '/register'}>
+          <Link className="btn primary" to={user ? '/analyze' : '/guest/analyze'}>
             <CircleCheck size={17} /> Analyze my resume
           </Link>
         </div>

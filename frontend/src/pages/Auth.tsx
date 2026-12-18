@@ -1,17 +1,18 @@
-import { onSignIn } from '../services/guest'
+import { Benefits } from '../components/Benefits'
+import { Preview } from '../components/Preview'
+import { useFinishAuth } from '../services/finishAuth'
 import { useState } from 'react'
 import { GoogleButton } from '../components/GoogleButton'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, LoaderCircle, ShieldCheck } from 'lucide-react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Brand, ThemeButton } from '../components/Brand'
-import { Alert, Loader, ScoreRing, Tag } from '../components/Common'
+import { Alert } from '../components/Common'
 import { Field } from '../components/Fields'
 import { Waves } from '../components/Waves'
-import { api, message, sessionChannel, useDemo, useSession } from '../services/api'
+import { api, message, useSession } from '../services/api'
 import type { Account } from '../types'
 import '../styles/auth.css'
 
@@ -30,67 +31,25 @@ const registration = fields.superRefine(({ name, password, confirm }, ctx) => {
     ctx.addIssue({ code: 'custom', path: ['confirm'], message: 'The passwords don’t match.' })
 })
 function Showcase() {
-  const demo = useDemo()
-  const example = demo.data?.examples[0]
+  const [index, set] = useState(0)
+  const [open, show] = useState(false)
   return (
     <aside className="auth-art">
       <Waves />
-      <div>
-        <h2>
-          See the story behind
-          <br />
-          your match.
-        </h2>
-        <p>Identify the skills you have and the ones worth building next.</p>
-        {example ? (
-          <div className="auth-sample panel">
-            <div className="between">
-              <h3>{example.job.role}</h3>
-              <span className="demo-label">
-                <span />
-                Demo
-              </span>
-            </div>
-            <div className="auth-score">
-              <ScoreRing score={example.result.score} diameter={132} />
-              <div>
-                <strong>{example.result.interpretation}</strong>
-                <p>
-                  {example.result.skills.filter((s) => s.matched).length} of{' '}
-                  {example.result.skills.length} job skills found
-                </p>
-              </div>
-            </div>
-            <div className="tag-list">
-              {example.result.skills
-                .filter((s) => s.matched)
-                .slice(0, 3)
-                .map((s) => (
-                  <Tag key={s.name} name={s.name} />
-                ))}
-              {example.result.skills
-                .filter((s) => !s.matched)
-                .slice(0, 1)
-                .map((s) => (
-                  <Tag key={s.name} name={s.name} matched={false} />
-                ))}
-            </div>
-          </div>
-        ) : demo.isPending ? (
-          <Loader compact text="Loading example…" />
-        ) : null}
-        <div className="auth-private">
-          <ShieldCheck size={17} /> Local AI processing · No external AI services
-        </div>
+      <div className="auth-preview">
+        <div className="kicker">Explore a sample match</div>
+        <h2>Follow the evidence.</h2>
+        <Preview index={index} onSelect={set} open={open} onOpenChange={show} condensed />
+        <p>
+          <ShieldCheck size={16} /> Fictional resume · Switch roles to compare results
+        </p>
       </div>
     </aside>
   )
 }
 export default function Auth({ signup = false }: { signup?: boolean }) {
-  const client = useQueryClient()
   const [verifying, setVerifying] = useState(false)
   const session = useSession()
-  const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from
   const destination =
@@ -106,15 +65,8 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
     formState: { errors, isSubmitting },
     setError,
   } = useForm<z.infer<typeof fields>>({ resolver: zodResolver(signup ? registration : fields) })
+  const finish = useFinishAuth(destination)
   if (session.data) return <Navigate to={destination} replace />
-  async function finish(data: Account) {
-    await client.cancelQueries({ queryKey: ['session'] })
-    onSignIn(data, destination)
-    client.removeQueries({ queryKey: ['account'] })
-    client.setQueryData(['session'], data)
-    sessionChannel?.postMessage('refresh')
-    navigate(destination, { replace: true })
-  }
   const submit = handleSubmit(async ({ name, email, password }) => {
     try {
       const data = await api<Account>(signup ? '/auth/register' : '/auth/login', 'POST', {
@@ -135,12 +87,18 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
           <ThemeButton />
         </div>
         <div className="auth-content">
+          <div className="kicker">{signup ? 'Free account' : 'Sign in'}</div>
           <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
           <p>
             {signup
-              ? 'Start comparing your resume with the roles you want.'
+              ? 'Save your results, track skills and compare up to ten roles.'
               : 'Log in to review your matches and continue your search.'}
           </p>
+          {destination === '/save-guest' && (
+            <p className="note">
+              Your guest result is waiting. You’ll choose whether to save it after sign-in.
+            </p>
+          )}
           <GoogleButton onSuccess={finish} onBusy={setVerifying} />
           <form noValidate onSubmit={submit}>
             {signup && (
@@ -193,12 +151,16 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
               )}
             </button>
           </form>
-          <div>
+          <div className="auth-switch">
             {signup ? 'Already have an account?' : 'New to SkillMatch AI?'}{' '}
             <Link className="link" state={location.state} to={signup ? '/login' : '/register'}>
               {signup ? 'Log in' : 'Create an account'}
             </Link>
           </div>
+          <Link className="btn secondary guest-continue" to="/guest/analyze">
+            Continue as Guest <ArrowRight size={16} />
+          </Link>
+          <Benefits compact auth />
         </div>
         <Link to="/methodology#privacy" className="auth-privacy">
           How we handle your data <ArrowRight size={14} />

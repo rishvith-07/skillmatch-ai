@@ -23,6 +23,7 @@ function Provider({ client, onSuccess, linkPassword, onBusy }: Props & { client:
     const parent = mount.current!
     let active = true
     let verifying = false
+    let renderTimer: number | undefined
     const action = linking ? 'link' : 'signin'
     const fail = (reason: unknown) => {
       if (!active) return
@@ -75,6 +76,18 @@ function Provider({ client, onSuccess, linkPassword, onBusy }: Props & { client:
           if (active) setStatus('opened')
         },
       })
+      // GIS may return a zero-height frame on an unregistered origin.
+      renderTimer = window.setTimeout(() => {
+        if (active && !verifying && parent.getBoundingClientRect().height < 20) {
+          fail(
+            new Error(
+              window.location.hostname === '127.0.0.1'
+                ? 'Google couldn’t display its button here. Open localhost on this port or use email.'
+                : 'Google couldn’t display its button. Check the site origin or use email.',
+            ),
+          )
+        }
+      }, 8000)
       setStatus('ready')
     }
     void start().catch(fail)
@@ -85,6 +98,7 @@ function Provider({ client, onSuccess, linkPassword, onBusy }: Props & { client:
       active = false
       parent.replaceChildren()
       window.clearTimeout(expiry)
+      window.clearTimeout(renderTimer)
     }
   }, [client, attempt, linking])
   function retry() {
@@ -98,6 +112,16 @@ function Provider({ client, onSuccess, linkPassword, onBusy }: Props & { client:
       {error ? (
         <div role="alert">
           {error}{' '}
+          {window.location.hostname === '127.0.0.1' && (
+            <a
+              className="link"
+              href={'http://localhost:' + window.location.port + '/login'}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open localhost
+            </a>
+          )}{' '}
           <button type="button" className="link" onClick={retry}>
             Try Google again
           </button>

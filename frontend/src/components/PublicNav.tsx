@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSession } from '../services/api'
@@ -6,20 +6,25 @@ import { Brand, ThemeButton } from './Brand'
 
 const links = [
   ['Product', '/#product'],
-  ['Features', '/#features'],
   ['How it works', '/#how-it-works'],
+  ['Features', '/#features'],
   ['Methodology', '/methodology'],
+  ['Guest vs Account', '/#access'],
 ]
 export function PublicNav() {
   const { data: user } = useSession()
   const [menu, setMenu] = useState(false)
   const location = useLocation()
+  const trigger = useRef<HTMLButtonElement>(null)
   const close = () => setMenu(false)
   return (
     <header
       className="public-header"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') close()
+        if (e.key === 'Escape' && menu) {
+          close()
+          trigger.current?.focus()
+        }
       }}
     >
       <a className="skip-link" href="#content">
@@ -42,7 +47,7 @@ export function PublicNav() {
           ))}
           {!user && (
             <Link className="menu-login" onClick={close} to="/login">
-              Log in
+              Sign in
             </Link>
           )}
         </nav>
@@ -50,15 +55,22 @@ export function PublicNav() {
           <ThemeButton />
           {!user && (
             <Link className="nav-login" to="/login">
-              Log in
+              Sign in
             </Link>
           )}
-          <Link to={user ? '/dashboard' : '/register'} className="btn primary">
-            {user ? 'Dashboard' : 'Get started'}
+          <Link to={user ? '/dashboard' : '/guest/analyze'} className="btn primary">
+            {user ? (
+              'Dashboard'
+            ) : (
+              <>
+                Analyze<span> Resume</span>
+              </>
+            )}
             <ArrowRight size={16} />
           </Link>
           <button
             type="button"
+            ref={trigger}
             className="icon-btn menu-toggle"
             aria-controls="site-nav"
             aria-label={menu ? 'Close menu' : 'Open menu'}

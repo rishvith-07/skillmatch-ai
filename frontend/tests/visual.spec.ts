@@ -146,7 +146,7 @@ for (const [width, height] of layoutSizes)
             )
         }
       }
-      await check('home', '/', '.preview-card .score-ring')
+      await check('home', '/', '.preview-card .preview-score')
       await check('login', '/login', '.auth-sample, .auth-content h1')
       await check('register', '/register', '.auth-content h1')
       await check('methodology', '/methodology', '.benchmark-grid')

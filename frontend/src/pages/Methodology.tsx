@@ -147,7 +147,7 @@ export default function Methodology() {
             </p>
           </div>
         </section>
-        <Link className="btn primary large" to={session.data ? '/analyze' : '/register'}>
+        <Link className="btn primary large" to={session.data ? '/analyze' : '/guest/analyze'}>
           Analyze my resume <ArrowRight size={17} />
         </Link>
       </main>

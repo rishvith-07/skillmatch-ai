@@ -40,14 +40,14 @@ test('landing demo switches roles, exposes the sources and navigates to the meth
 }) => {
   const errors = monitor(page)
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Find your fit.')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('See how your')
   const initial = await page.getByRole('img', { name: /Match score/ }).getAttribute('aria-label')
   await page.getByRole('combobox', { name: 'Demo job' }).selectOption({ label: 'Data Engineer' })
   await expect(page.getByRole('img', { name: /Match score/ })).not.toHaveAttribute(
     'aria-label',
     initial!,
   )
-  await page.getByRole('button', { name: 'Try live demo' }).click()
+  await page.getByRole('button', { name: 'Explore Live Demo' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Source texts' }).click()
   await expect(dialog).toContainText('Data Engineer')
@@ -88,7 +88,7 @@ test('account, upload, evidence, ranking, history, PDF, settings and protected r
   const errors = monitor(page)
   const email = randomUUID() + '@example.com'
   await page.goto('/')
-  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('link', { name: 'Create Free Account', exact: true }).click()
   await register(page, email)
   await logout(page)
   await login(page, email)
@@ -185,7 +185,7 @@ test('mobile keyboard controls, pasted text, reset, persisted theme and profile'
   await page.getByRole('combobox', { name: 'Appearance' }).selectOption('dark')
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.keyboard.press('Escape')
-  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('link', { name: 'Create Free Account', exact: true }).click()
   await register(page, randomUUID() + '@example.com')
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await page.getByRole('dialog').getByText('New analysis').click()
