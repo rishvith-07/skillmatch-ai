@@ -34,10 +34,12 @@
   margin-top: 6px;
 }
 .not-found {
-  min-height: 80vh;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at top, var(--soft), transparent 64%), var(--bg);
 }
 .not-found > span {
-  font-size: 84px;
+  margin-top: 22px;
+  font-size: clamp(68px, 9vw, 106px);
   color: var(--accent);
   letter-spacing: -0.07em;
   font-weight: 650;

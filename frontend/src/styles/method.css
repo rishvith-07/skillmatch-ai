@@ -52,7 +52,7 @@
 }
 .weights {
   padding: clamp(20px, 4vw, 42px);
-  background: var(--bg);
+  background: linear-gradient(118deg, var(--tint), var(--soft));
   align-items: center;
 }
 .weights h2,
@@ -63,7 +63,6 @@
 .method-explain p {
   margin-top: 14px;
 }
-.weights > div:nth-child(2),
 .benchmark-grid > div:first-child {
   display: grid;
   gap: 20px;
@@ -99,7 +98,7 @@
 }
 .benchmark-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 7%;
   align-items: center;
   padding: 7px 0;
@@ -156,5 +155,110 @@
   }
   .method-notes {
     margin-top: 30px;
+  }
+}
+
+.method-intro h1 span {
+  color: var(--accent);
+}
+.method-flow {
+  counter-reset: stage;
+}
+.method-flow > div {
+  counter-increment: stage;
+}
+.method-flow > div::before {
+  content: '0' counter(stage);
+  float: right;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  font-size: 13px;
+  font-weight: 580;
+}
+.method-flow svg {
+  box-sizing: content-box;
+  background: var(--soft);
+  border-radius: var(--control);
+  padding: 10px;
+}
+.method-notes p + p {
+  margin-top: 10px;
+}
+.weights h2 {
+  margin-top: 10px;
+}
+.weights > div {
+  min-width: 0;
+}
+.worked-example {
+  padding: clamp(14px, 2.2vw, 24px);
+  background: var(--paper);
+  box-shadow: var(--pop);
+  border: var(--border-thin);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.worked-example .between {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.worked-example .select-wrap {
+  max-width: 100%;
+}
+.worked-example .select-wrap select {
+  font-size: 14px;
+  max-width: 100%;
+}
+.contributions {
+  display: flex;
+  height: 13px;
+  margin-block: 21px 12px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--track);
+}
+.contributions span {
+  transition: width var(--normal) var(--curve);
+}
+.worked-example li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-block: 6px;
+  color: var(--body);
+}
+.worked-example li span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.worked-example i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.worked-total {
+  border-top: var(--border-thin);
+  padding-top: 12px;
+  margin-top: 12px;
+  font-weight: 580;
+}
+.worked-total b {
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+.worked-example small {
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 780px) {
+  .weights,
+  .method-notes,
+  .method-flow,
+  .benchmark-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

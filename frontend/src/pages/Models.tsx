@@ -1,4 +1,5 @@
-import { ChevronDown, FlaskConical, Info } from 'lucide-react'
+import { useState } from 'react'
+import { FlaskConical, Info } from 'lucide-react'
 import { BenchmarkPanel } from '../components/BenchmarkPanel'
 import { Meter } from '../components/Common'
 import { AnalysisPicker, PageHeading } from '../components/WorkUI'
@@ -7,6 +8,7 @@ import '../styles/method.css'
 import '../styles/results.css'
 
 export default function Models() {
+  const [active, select] = useState<(typeof methods)[number]>('hybrid')
   return (
     <>
       <PageHeading
@@ -23,20 +25,32 @@ export default function Models() {
                   <h2>One resume · {item.role}</h2>
                 </div>
                 <p className="subtext">
-                  These percentages measure different aspects of this particular match.
+                  Select a score to see what the method measures and where it can mislead.
                 </p>
                 <div className="personal-scores">
                   {methods.map((key) => {
                     const value = key === 'hybrid' ? item.score : item.components[key].score
                     return (
-                      <Meter
+                      <button
+                        type="button"
                         key={key}
-                        name={methodInfo[key].name}
-                        score={value}
-                        color={key === 'hybrid' ? 'var(--chart-2)' : undefined}
-                      />
+                        aria-pressed={active === key}
+                        onClick={() => select(key)}
+                      >
+                        <Meter
+                          name={methodInfo[key].name}
+                          score={value}
+                          color={key === 'hybrid' ? 'var(--chart-2)' : undefined}
+                        />
+                      </button>
                     )
                   })}
+                </div>
+                <div className="interpretation" aria-live="polite">
+                  <h3>{methodInfo[active].name}</h3>
+                  <p>
+                    {methodInfo[active].description} {methodInfo[active].limit}
+                  </p>
                 </div>
                 {!item.semantic_model && (
                   <div className="note">
@@ -50,19 +64,6 @@ export default function Models() {
           </AnalysisPicker>
         </div>
         <BenchmarkPanel />
-        <section className="panel padded model-notes">
-          <h2>Strengths and limitations</h2>
-          {methods.map((m) => (
-            <details key={m}>
-              <summary className="between">
-                {methodInfo[m].name}
-                <ChevronDown size={17} />
-              </summary>
-              <p>{methodInfo[m].description}</p>
-              <p>{methodInfo[m].limit}</p>
-            </details>
-          ))}
-        </section>
       </div>
     </>
   )

@@ -323,8 +323,7 @@
   margin-top: 18px;
 }
 .recommendations details,
-.skill-groups details,
-.model-notes details {
+.skill-groups details {
   border-top: 1px solid var(--border);
 }
 .recommendations details:last-child:not([open]) summary,
@@ -393,8 +392,7 @@
 .calculation > div {
   padding: 0 0 22px;
 }
-.calculation p,
-.model-notes p {
+.calculation p {
   font-size: 14px;
   color: var(--muted);
   margin: 6px 0;
@@ -467,26 +465,39 @@
   margin: 24px 0 6px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px 42px;
+  gap: 12px;
 }
 .personal-models .note {
   margin-top: 18px;
 }
-.model-notes h2 {
-  margin-bottom: 20px;
+.personal-scores button {
+  padding: 15px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--control);
+  text-align: left;
+  min-width: 0;
+  transition:
+    border-color var(--ease),
+    background var(--ease);
 }
-.model-notes details {
-  padding: 14px 0;
+.personal-scores button:hover {
+  border-color: var(--line);
 }
-.model-notes details:last-child {
-  padding-bottom: 0;
+.personal-scores button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--soft);
 }
-.model-notes summary {
-  font-size: 15px;
-  font-weight: 550;
+.interpretation {
+  margin-top: 20px;
+  display: grid;
+  gap: 5px;
 }
-.model-notes p {
-  margin-top: 9px;
+.interpretation p {
+  max-width: 78ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
 }
 @media (max-width: 1210px) {
   .analysis-columns {

@@ -180,7 +180,9 @@ def main():
         mode = (demo["examples"][0]["result"]["semantic_model"] or "baseline mode").replace(
             " · ", " / "
         )
-        print(f"SkillMatch AI ready at {web_url} ({mode})", flush=True)
+        # Keep the displayed hostname consistent with Google's localhost origin.
+        address = web_url if args.check else f"http://localhost:{web_port}"
+        print(f"SkillMatch AI ready at {address} ({mode})", flush=True)
         if args.check:
             return
         print("Press Ctrl+C to stop both servers.", flush=True)

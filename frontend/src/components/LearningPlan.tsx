@@ -36,7 +36,7 @@ export function LearningPlan({ item }: { item: Saved }) {
             state={{ from: '/save-guest' }}
             onClick={() => selectForSave(item.id)}
           >
-            Sign in to save progress <ArrowRight size={15} />
+            Sign in to save this report <ArrowRight size={15} />
           </Link>
         ) : all ? (
           <Link className="btn secondary" to="/roadmap">

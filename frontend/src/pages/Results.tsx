@@ -12,6 +12,7 @@ export default function Results() {
   const { id } = useParams()
   const { draft, guest, memory, base } = useDesk()
   const snapshot = guest ? memory.reports.find((item) => item.analysis.id === id) : undefined
+  const ranked = guest && !!memory.comparison
   const query = useAnalysis(guest ? undefined : id)
   if (guest && !snapshot)
     return (
@@ -86,16 +87,25 @@ export default function Results() {
           <div>
             <h2>Considering another role?</h2>
             <p className="subtext">
-              {draft?.analysisId === id
-                ? 'Reuse the current resume and job while this workspace is open.'
-                : 'Add a resume and two or more job descriptions to rank your options.'}
+              {ranked
+                ? 'Return to your ranking or edit the job descriptions in this tab.'
+                : draft?.analysisId === id
+                  ? 'Reuse the current resume and job while this workspace is open.'
+                  : 'Add a resume and two or more job descriptions to rank your options.'}
             </p>
           </div>
           <Link
-            to={base + (draft?.analysisId === id ? '/compare?from=' + id : '/compare')}
+            to={
+              base +
+              (ranked
+                ? '/compare?ranked=1'
+                : draft?.analysisId === id
+                  ? '/compare?from=' + id
+                  : '/compare')
+            }
             className="btn secondary"
           >
-            <ArrowLeftRight size={17} /> Compare jobs
+            <ArrowLeftRight size={17} /> {ranked ? 'Back to ranking' : 'Compare jobs'}
           </Link>
         </section>
       </div>

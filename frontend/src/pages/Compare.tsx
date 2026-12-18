@@ -229,8 +229,9 @@ export default function Compare() {
   const { draft, account, setDraft, guest, memory } = useDesk()
   const limit = guest ? 3 : 10
   const start = draft?.analysisId === params.get('from') ? draft : null
-  const [resume, setResume] = useState(start?.resume ?? '')
-  const [jobs, setJobs] = useState<Job[]>([start?.job ?? empty, empty])
+  const previous = guest && params.has('ranked') ? memory.comparison : undefined
+  const [resume, setResume] = useState(start?.resume ?? previous?.resume ?? '')
+  const [jobs, setJobs] = useState<Job[]>(previous?.jobs ?? [start?.job ?? empty, empty])
   const [busy, setBusy] = useState(false),
     [parsing, setParsing] = useState(false)
   // A bookmark contains only report IDs. Access to every report is checked by the API.
@@ -272,8 +273,8 @@ export default function Compare() {
     try {
       if (guest) {
         const reports = await api<Snapshot[]>('/guest/compare', 'POST', { resume, jobs })
-        if (!storeReports(reports, memory.generation)) return
-        setDraft({ resume, job: jobs[0], analysisId: reports[0].analysis.id })
+        if (!storeReports(reports, memory.generation, { resume, jobs })) return
+        setDraft(null)
         setParams({ ranked: '1' })
         window.scrollTo(0, 0)
         return

@@ -1,9 +1,16 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, History as HistoryIcon, Search, SearchX } from 'lucide-react'
+import {
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  History as HistoryIcon,
+  Search,
+  SearchX,
+} from 'lucide-react'
 import { Alert, Empty, Loader, RoleSelect } from '../components/Common'
-import { AnalyzeLink, ConfirmDelete, EntryList, PageHeading } from '../components/WorkUI'
+import { ConfirmDelete, EntryList, PageHeading } from '../components/WorkUI'
 import { api } from '../services/api'
 import { useWorkspace } from '../services/workspace'
 import type { HistoryData, Summary } from '../types'
@@ -66,9 +73,12 @@ export default function History({ favorites = false }: { favorites?: boolean }) 
             : 'Find a saved report by role, company or compatibility.'
         }
       >
-        <AnalyzeLink />
+        <Link className="btn secondary" to={favorites ? '/history' : '/favorites'}>
+          {favorites ? <HistoryIcon size={17} /> : <Bookmark size={17} />}
+          {favorites ? 'View all reports' : 'View favorites'}
+        </Link>
       </PageHeading>
-      <div className="panel">
+      <div className="panel library-panel">
         <div className="history-controls">
           <label className="search-input">
             <Search size={17} />
@@ -95,6 +105,23 @@ export default function History({ favorites = false }: { favorites?: boolean }) 
             options={sortOptions}
           />
         </div>
+        {data && (search || band !== 'all') && data.total > 0 && (
+          <div className="between filtered-count">
+            <span role="status">
+              {data.total} {data.total === 1 ? 'report matches' : 'reports match'} your filters
+            </span>
+            <button
+              className="link"
+              type="button"
+              onClick={() => {
+                setSearch('')
+                change(setBand, 'all')
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
         {query.error ? (
           <div className="padded">
             <Alert error={query.error} retry={() => query.refetch()} />
@@ -131,6 +158,12 @@ export default function History({ favorites = false }: { favorites?: boolean }) 
               )}
             </div>
           </>
+        ) : page > 1 ? (
+          <Empty icon={HistoryIcon} title="You’ve reached the end">
+            <button type="button" className="link" onClick={() => setPage(page - 1)}>
+              Return to the previous page
+            </button>
+          </Empty>
         ) : search || band !== 'all' ? (
           <Empty icon={SearchX} title="No matches for these filters">
             Try a different search or{' '}
@@ -148,12 +181,7 @@ export default function History({ favorites = false }: { favorites?: boolean }) 
             .
           </Empty>
         ) : favorites ? (
-          <Empty
-            icon={HistoryIcon}
-            title="Your shortlist is empty"
-            action="Browse history"
-            to="/history"
-          >
+          <Empty icon={Bookmark} title="Your shortlist is empty" action="Browse history" to="/history">
             Bookmark the opportunities you want to revisit.
           </Empty>
         ) : (

@@ -77,6 +77,14 @@ test('guest comparison caps at three and opens the selected report', async ({ pa
   await expect(page.locator('.ranking-table tbody tr')).toHaveCount(3)
   await page.getByRole('link', { name: 'View full analysis' }).click()
   await expect(page).toHaveURL(/guest\/results\//)
+  await page.getByRole('link', { name: 'Back to ranking' }).click()
+  await page.getByRole('button', { name: 'Edit inputs' }).click()
+  await expect(page.getByLabel('Job description 2')).toHaveValue(
+    await readFile(sample('data'), 'utf8').then((t) => t.replaceAll('\r\n', '\n')),
+  )
+  await expect(page.getByLabel('Role (optional)').last()).toHaveValue('Sample fullstack')
+  await page.getByRole('button', { name: 'Rank jobs' }).click()
+  await page.getByRole('link', { name: 'View full analysis' }).click()
   await page.getByRole('button', { name: 'Clear session' }).click()
   await expect(page.getByText('Guest result unavailable')).toBeVisible()
 })

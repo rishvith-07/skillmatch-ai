@@ -60,3 +60,41 @@
 .settings section .success-message {
   margin-top: 10px;
 }
+
+.settings .content-grid {
+  align-items: start;
+}
+.method-status {
+  border-block: 1px solid var(--border);
+  padding-block: 13px;
+  font-size: 14px;
+}
+.method-status span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+.method-status .connected {
+  color: var(--good);
+}
+.method-status span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.settings .privacy-control {
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: var(--control);
+}
+.settings .privacy-control input {
+  min-width: 18px;
+}
+.settings input[readonly] {
+  background: var(--tint);
+  color: var(--muted);
+}

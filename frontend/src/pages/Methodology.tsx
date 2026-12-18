@@ -8,13 +8,63 @@ import {
   Scale,
   TriangleAlert,
 } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PublicFooter, PublicNav } from '../components/PublicNav'
 import { BenchmarkPanel } from '../components/BenchmarkPanel'
-import { Meter } from '../components/Common'
+import { Alert, Loader, RoleSelect } from '../components/Common'
 import { methodInfo, methods, signalInfo, signals } from '../services/methods'
-import { useSession } from '../services/api'
+import { percent, useDemo, useSession } from '../services/api'
 import '../styles/method.css'
+
+const colors = ['var(--chart)', 'var(--chart-2)', 'var(--chart-3)', 'var(--violet)', 'var(--cyan)']
+
+function WorkedExample() {
+  const [index, choose] = useState(0)
+  const { data, error, refetch } = useDemo()
+  if (error) return <Alert error={error} retry={() => void refetch()} />
+  if (!data) return <Loader compact text="Calculating the example…" />
+  const { result } = data.examples[index]
+  return (
+    <div className="worked-example">
+      <div className="between">
+        <strong>Fictional example</strong>
+        <RoleSelect
+          label="Example role"
+          value={String(index)}
+          onChange={(v) => choose(Number(v))}
+          options={data.examples.map((item, i) => ({ value: String(i), label: item.job.role }))}
+        />
+      </div>
+      <div className="contributions" aria-hidden="true">
+        {signals.map((signal, i) => (
+          <span
+            key={signal}
+            style={{ background: colors[i], width: percent(result.components[signal].points, 3) }}
+          />
+        ))}
+      </div>
+      <ul>
+        {signals.map((signal, i) => {
+          const component = result.components[signal]
+          return (
+            <li key={signal}>
+              <span>
+                <i style={{ background: colors[i] }} />
+                {signalInfo[signal].label}
+              </span>
+              <strong>{component.score == null ? 'N/A' : component.points.toFixed(1) + ' pts'}</strong>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="between worked-total" aria-live="polite">
+        Hybrid estimate <b>{percent(result.score, 1)}</b>
+      </div>
+      <small>Point values are rounded for display.</small>
+    </div>
+  )
+}
 
 export default function Methodology() {
   const session = useSession()
@@ -26,7 +76,9 @@ export default function Methodology() {
           <span className="eyebrow">
             <Scale size={16} /> Methodology
           </span>
-          <h1>What goes into a match?</h1>
+          <h1>
+            What goes into <span>a match?</span>
+          </h1>
           <p>
             SkillMatch estimates how closely your resume aligns with one job description. You can trace
             every point to the signals below.
@@ -58,29 +110,29 @@ export default function Methodology() {
             </p>
           </div>
         </section>
-        <section className="weights panel">
+        <section className="weights panel" id="weights">
           <div>
+            <span className="eyebrow">Scoring model</span>
             <h2>How we weight the score</h2>
             <p>
               Multiply each percentage by its weight and add the contributions. The five weights are
               human-chosen heuristics. Skill coverage carries the most influence.
             </p>
             <p>
-              For example, finding 4 of 5 required skills gives 80% coverage. With all signals available,
-              that adds 36 of the 100 possible points.
+              {signals.map((k) => signalInfo[k].label + ' ' + percent(signalInfo[k].weight)).join(' · ')}
+            </p>
+            <p>
+              If your resume shows 4 of 5 required skills, that’s 80% coverage. When all signals are
+              available, this adds 36 points.
             </p>
             <p>
               Unavailable signals drop out. The remaining weights are scaled to total 100%. This includes
               cases where MiniLM is offline or no preferred skills are listed.
             </p>
           </div>
-          <div>
-            {signals.map((key) => (
-              <Meter key={key} name={signalInfo[key].label} score={signalInfo[key].weight} />
-            ))}
-          </div>
+          <WorkedExample />
         </section>
-        <section className="method-explain">
+        <section id="models" className="method-explain">
           <h2>Four ways to compare text</h2>
           {methods.map((m) => (
             <details key={m}>
@@ -142,8 +194,14 @@ export default function Methodology() {
             <p>
               Processing runs on the app server. Original documents are discarded after parsing. Contact
               patterns are removed where recognized, but excerpts may still contain personal details.
-              Your account saves labels, scores, detected skills, recommendations and short evidence
-              snippets. Disable future excerpts or delete saved reports in Settings.
+            </p>
+            <p>
+              Guest reports stay in this tab until you refresh, leave the site, clear the session or
+              reach one hour. Signing in saves a selected report only after you confirm.
+            </p>
+            <p>
+              Accounts keep scores, labels, skills, recommendations and optional excerpts. You can turn
+              off future excerpts or delete saved reports in Settings.
             </p>
           </div>
         </section>

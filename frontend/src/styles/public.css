@@ -491,11 +491,17 @@
   border-radius: 6px;
 }
 .switcher button[aria-pressed='true'] {
-  box-shadow: var(--shadow);
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 1px var(--border);
   background: var(--lift);
   color: var(--ink);
 }
 
+[data-theme='dark'] .switcher button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--lift));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--border));
+}
 .public-section {
   padding-block: var(--section);
 }

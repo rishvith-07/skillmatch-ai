@@ -13,16 +13,27 @@ const layoutSizes = [
   [1280, 850],
   [768, 1024],
   [390, 844],
+  [320, 740],
 ] as const
 const file = (name: string) => readFile(resolve('..', 'data', 'samples', name + '.txt'), 'utf8')
-async function seed(page: Page) {
+// Reuse one disposable account per theme to exercise normal login and stay within signup limits.
+const visualUsers = new Map<string, { email: string; password: string }>()
+async function seed(page: Page, theme: string) {
   const headers = { 'X-SkillMatch': '1' }
   const resume = await file('resume')
-  const response = await page.request.post('/api/auth/register', {
-    headers,
-    data: { name: 'Maya Chen', email: randomUUID() + '@example.com', password: randomUUID() },
-  })
-  expect(response.status()).toBe(201)
+  const prior = visualUsers.get(theme)
+  if (prior) {
+    expect((await page.request.post('/api/auth/login', { headers, data: prior })).ok()).toBeTruthy()
+    expect((await page.request.delete('/api/analyses?confirm=true', { headers })).ok()).toBeTruthy()
+  } else {
+    const credentials = { email: randomUUID() + '@example.com', password: randomUUID() }
+    const response = await page.request.post('/api/auth/register', {
+      headers,
+      data: { name: 'Maya Chen', ...credentials },
+    })
+    expect(response.status()).toBe(201)
+    visualUsers.set(theme, credentials)
+  }
   let id = ''
   const jobs = [
     ['Data Engineer', 'Demo Analytics', 'data'],
@@ -45,6 +56,19 @@ async function seed(page: Page) {
     expect(result.status()).toBe(201)
     id = ((await result.json()) as Saved).id
   }
+  const path = '/api/analyses/' + id
+  expect(
+    (await page.request.patch(path + '/favorite', { headers, data: { favorite: true } })).ok(),
+  ).toBeTruthy()
+  expect((await page.request.patch(path + '/roadmap', { headers, data: {} })).ok()).toBeTruthy()
+  expect(
+    (
+      await page.request.patch(path + '/roadmap', {
+        headers,
+        data: { skill: 'GraphQL', completed: true },
+      })
+    ).ok(),
+  ).toBeTruthy()
   return id
 }
 for (const [width, height] of layoutSizes)
@@ -111,7 +135,7 @@ for (const [width, height] of layoutSizes)
           })
           if (
             width === 1440 &&
-            ['home', 'results', 'dashboard'].includes(name) &&
+            ['home', 'results', 'dashboard', 'ranking', 'guest'].includes(name) &&
             theme === (name === 'dashboard' ? 'dark' : 'light')
           ) {
             await page.screenshot({
@@ -151,13 +175,19 @@ for (const [width, height] of layoutSizes)
       await check('register', '/register', '.auth-content h1')
       await check('methodology', '/methodology', '.benchmark-grid')
       await check('missing', '/missing-page', '.not-found h1')
-      const id = await seed(page)
+      await check('guest', '/guest/analyze', '.dropzone')
+      await page.getByRole('button', { name: 'Use a sample' }).click()
+      await page.getByRole('button', { name: 'Analyze match' }).click()
+      await check('guest-report', '', '.skill-overview')
+      const id = await seed(page, theme)
       await check('dashboard', '/dashboard', '.trend-chart svg')
       await check('analyze', '/analyze', '.dropzone')
       await check('results', '/results/' + id, '.skill-overview')
       await check('skills', '/skills', '.skill-groups')
       await check('models', '/models', '.personal-scores')
       await check('history', '/history', '.entry-main')
+      await check('favorites', '/favorites', '.entry-main')
+      await check('roadmap', '/roadmap', '.path-step')
       await check('settings', '/settings', '.privacy-control')
       await check('compare', '/compare', '.add-job')
       await page.getByRole('button', { name: 'Paste text' }).click()

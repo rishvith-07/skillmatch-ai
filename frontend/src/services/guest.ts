@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
 import { useMatch, useOutletContext } from 'react-router-dom'
-import type { Account, Snapshot } from '../types'
+import type { Account, Job, Snapshot } from '../types'
 import type { Draft } from './workspace'
 
 type Guest = {
   reports: Snapshot[]
+  comparison?: { resume: string; jobs: Job[] }
   draft: Draft | null
   pending?: string
   recipient?: string
@@ -34,6 +35,7 @@ export function clearGuest() {
   window.clearTimeout(timer)
   publish({
     reports: [],
+    comparison: undefined,
     draft: null,
     pending: undefined,
     recipient: undefined,
@@ -55,10 +57,10 @@ export function startGuest() {
 export function guestDraft(draft: Draft | null) {
   publish({ draft })
 }
-export function storeReports(reports: Snapshot[], generation: number) {
+export function storeReports(reports: Snapshot[], generation: number, comparison?: Guest['comparison']) {
   checkExpiry()
   if (state.generation !== generation || !state.deadline) return false
-  publish({ reports, pending: undefined, recipient: undefined })
+  publish({ reports, comparison, pending: undefined, recipient: undefined })
   return true
 }
 export function selectForSave(id: string) {
@@ -68,7 +70,7 @@ export function onSignIn(account: Account, destination: string) {
   checkExpiry()
   const report = state.reports.find((row) => row.analysis.id === state.pending)
   if (destination === '/save-guest' && report)
-    publish({ reports: [report], draft: null, recipient: account.id })
+    publish({ reports: [report], comparison: undefined, draft: null, recipient: account.id })
   else clearGuest()
 }
 export function useGuestRoute() {

@@ -1,3 +1,4 @@
+import { Brand } from './Brand'
 import type { Snapshot } from '../types'
 import * as Dialog from '@radix-ui/react-dialog'
 import {
@@ -71,11 +72,15 @@ export function Empty({
 export function NotFound() {
   return (
     <main className="not-found">
+      <Brand />
       <span>404</span>
       <h1>We couldn’t find that page.</h1>
-      <p>Check the address or return to SkillMatch.</p>
+      <p>Check the address or start a fresh analysis.</p>
       <Link to="/" className="btn primary">
         <ArrowLeft size={17} /> Back home
+      </Link>
+      <Link to="/guest/analyze" className="link">
+        Analyze a resume <ArrowRight size={16} />
       </Link>
     </main>
   )

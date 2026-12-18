@@ -281,3 +281,26 @@
     display: none;
   }
 }
+
+.library-panel .history-controls {
+  background: linear-gradient(120deg, var(--tint), var(--paper));
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.filtered-count {
+  padding: 10px var(--gap);
+  font-size: 13px;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--body);
+  border-top: var(--border-thin);
+}
+.filtered-count button {
+  min-height: 32px;
+}
+.library-panel .entries li {
+  transition: background var(--ease);
+}
+.library-panel .entries li:focus-within,
+.library-panel .entries li:hover {
+  background: var(--bg);
+}

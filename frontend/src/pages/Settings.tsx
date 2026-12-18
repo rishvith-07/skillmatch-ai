@@ -104,8 +104,8 @@ function ProfileForm() {
           <span>Save short text excerpts</span>
         </label>
         <p>
-          Reports include scores, skill names, role labels and recommendations. Excerpts can include
-          personal details. Changes apply to future analyses only.
+          Saved reports include scores, skills and role details. We discard the original file after
+          parsing. Excerpts can include personal details. Changes apply to future analyses only.
         </p>
       </div>
       {errors.root?.message && <Alert error={new Error(errors.root.message)} />}
@@ -147,20 +147,27 @@ function SignInMethods() {
   }
   return (
     <section className="panel padded settings-form">
-      <h2>Sign-in methods</h2>
-      <p>
+      <div className="row">
+        <ShieldCheck />
+        <h2>Sign-in methods</h2>
+      </div>
+      <p className="subtext">
         {account.email_login
           ? 'Email and password'
           : 'Google is your only sign-in method. Keep it connected to retain access.'}
       </p>
-      <p>
-        Google ·{' '}
-        {account.google_linked
-          ? 'Connected'
-          : config.data?.enabled
-            ? 'Not connected'
-            : 'Unavailable on this site'}
-      </p>
+      <div className="method-status between">
+        <strong>Google</strong>
+        <span className={account.google_linked ? 'connected' : ''}>
+          {account.google_linked
+            ? 'Connected'
+            : config.isPending
+              ? 'Checking availability…'
+              : config.data?.enabled
+                ? 'Not connected'
+                : 'Unavailable on this site'}
+        </span>
+      </div>
       {account.email_login &&
         (account.google_linked || config.data?.enabled) &&
         (!editing ? (
@@ -289,22 +296,24 @@ export default function Settings() {
       <div className="stack settings">
         {!!error && <Alert error={error} />}
         <div className="content-grid">
-          <ProfileForm />
+          <div className="stack">
+            <ProfileForm />
+            <section className="panel padded between">
+              <div>
+                <div className="row">
+                  <Palette />
+                  <h2>Appearance</h2>
+                </div>
+                <p className="subtext">Sync light, dark or system mode across your account.</p>
+              </div>
+              <AppearancePicker label />
+            </section>
+          </div>
           <div className="stack">
             <SignInMethods />
             {account.email_login && <PasswordForm />}
           </div>
         </div>
-        <section className="panel padded between">
-          <div>
-            <div className="row">
-              <Palette />
-              <h2>Appearance</h2>
-            </div>
-            <p className="subtext">Sync light, dark or system mode across your account.</p>
-          </div>
-          <AppearancePicker label />
-        </section>
         <section className="panel padded between">
           <div>
             <div className="row">
