@@ -12,6 +12,8 @@ services:
       SECRET_KEY: ${SECRET_KEY:-}
       DATABASE_URL: ${DATABASE_URL:-sqlite:////srv/skillmatch/storage/skillmatch.db}
       SESSION_HOURS: ${SESSION_HOURS:-24}
+      GOOGLE_AUTH_ENABLED: ${GOOGLE_AUTH_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       SEMANTIC_ENABLED: ${SEMANTIC_ENABLED:-true}
       CPU_THREADS: ${CPU_THREADS:-2}
       # Only the private web container can reach this service. Nginx replaces X-Forwarded-For.

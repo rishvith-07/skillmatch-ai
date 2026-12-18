@@ -15,6 +15,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { ThemeButton } from '../components/Brand'
 import { Alert } from '../components/Common'
+import { GoogleButton } from '../components/GoogleButton'
+import { useGoogle } from '../services/google'
 import { Field } from '../components/Fields'
 import { ConfirmDelete, PageHeading } from '../components/WorkUI'
 import { api, displayDate, message, sessionChannel } from '../services/api'
@@ -84,6 +86,10 @@ function ProfileForm() {
       <Field
         label="Email"
         type="email"
+        readOnly={account.google_linked}
+        hint={
+          account.google_linked ? 'Your sign-in email stays fixed while Google is connected.' : undefined
+        }
         autoComplete="email"
         error={errors.email?.message}
         {...register('email')}
@@ -108,6 +114,95 @@ function ProfileForm() {
         {isSubmitting && <LoaderCircle className="spin" size={17} />}Save changes
       </button>
     </form>
+  )
+}
+function SignInMethods() {
+  const { account, updateAccount } = useWorkspace()
+  const config = useGoogle()
+  const [editing, edit] = useState(false)
+  const [value, setValue] = useState('')
+  const [working, setWorking] = useState(false)
+  const [error, setError] = useState<unknown>()
+  const [saved, show] = useState(false)
+  function close() {
+    edit(false)
+    setValue('')
+    setError(undefined)
+  }
+  function finish(next: Account) {
+    updateAccount(next)
+    sessionChannel?.postMessage('refresh')
+    close()
+    show(true)
+  }
+  async function disconnect() {
+    setWorking(true)
+    try {
+      finish(await api<Account>('/auth/google/unlink', 'POST', { current_password: value }))
+    } catch (e) {
+      setError(e)
+    } finally {
+      setWorking(false)
+    }
+  }
+  return (
+    <section className="panel padded settings-form">
+      <h2>Sign-in methods</h2>
+      <p>
+        {account.email_login
+          ? 'Email and password'
+          : 'Google is your only sign-in method. Keep it connected to retain access.'}
+      </p>
+      <p>
+        Google ·{' '}
+        {account.google_linked
+          ? 'Connected'
+          : config.data?.enabled
+            ? 'Not connected'
+            : 'Unavailable on this site'}
+      </p>
+      {account.email_login &&
+        (account.google_linked || config.data?.enabled) &&
+        (!editing ? (
+          <button
+            className="btn secondary"
+            onClick={() => {
+              show(false)
+              edit(true)
+            }}
+          >
+            {account.google_linked ? 'Unlink Google' : 'Link Google'}
+          </button>
+        ) : (
+          <>
+            <p>
+              {account.google_linked
+                ? 'Confirm your password to unlink Google and sign out other sessions.'
+                : 'Confirm your password, then choose the Google account with the same email.'}
+            </p>
+            <Field
+              type="password"
+              autoComplete="current-password"
+              label="Confirm account password"
+              maxLength={128}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+            />
+            {account.google_linked ? (
+              <button disabled={!value || working} className="btn danger" onClick={disconnect}>
+                Confirm unlink
+              </button>
+            ) : (
+              value && <GoogleButton linkPassword={value} onBusy={setWorking} onSuccess={finish} />
+            )}
+            <button className="btn ghost" disabled={working} onClick={close}>
+              Cancel
+            </button>
+          </>
+        ))}
+      {!!error && <Alert error={error} />}
+      {saved && <Success text="Sign-in methods updated." />}
+    </section>
   )
 }
 function PasswordForm() {
@@ -172,7 +267,7 @@ function PasswordForm() {
   )
 }
 export default function Settings() {
-  const { logout, setDraft } = useWorkspace()
+  const { account, logout, setDraft } = useWorkspace()
   const cache = useQueryClient()
   const [confirm, open] = useState(false)
   const [removed, done] = useState(false)
@@ -195,7 +290,10 @@ export default function Settings() {
         {!!error && <Alert error={error} />}
         <div className="content-grid">
           <ProfileForm />
-          <PasswordForm />
+          <div className="stack">
+            <SignInMethods />
+            {account.email_login && <PasswordForm />}
+          </div>
         </div>
         <section className="panel padded between">
           <div>

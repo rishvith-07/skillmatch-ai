@@ -86,6 +86,7 @@ export function useLogout() {
   const navigate = useNavigate()
   return async () => {
     await api('/auth/logout', 'POST', {})
+    window.google?.accounts?.id?.disableAutoSelect?.()
     sessionChannel?.postMessage('logout')
     client.clear()
     client.setQueryData(['session'], null)

@@ -3,8 +3,8 @@
 import time
 from uuid import uuid4
 
-from sqlalchemy import JSON, BigInteger, ForeignKey, Index, String
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import JSON, BigInteger, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -20,9 +20,39 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(80))
+    # V1 requires a non-null value. Empty means no local credential and is never
+    # passed to Argon2. No synthetic password or table rewrite is needed.
     password_hash: Mapped[str] = mapped_column(String(255))
     save_evidence: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[int] = mapped_column(BigInteger, default=lambda: int(time.time()))
+
+    identities: Mapped[list["ProviderIdentity"]] = relationship(
+        lazy="selectin", passive_deletes=True
+    )
+
+    @property
+    def email_login(self) -> bool:
+        return bool(self.password_hash)
+
+    @property
+    def google_linked(self) -> bool:
+        return any(identity.provider == "google" for identity in self.identities)
+
+
+class ProviderIdentity(Base):
+    __tablename__ = "provider_identities"
+    __table_args__ = (UniqueConstraint("user_id", "provider"),)
+    provider: Mapped[str] = mapped_column(String(30), primary_key=True)
+    subject: Mapped[str] = mapped_column(String(255), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+
+
+class GoogleChallenge(Base):
+    __tablename__ = "google_challenges"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # A non-null value binds an explicit link to this exact signed-in session.
+    link_session: Mapped[str | None] = mapped_column(String(64))
+    expires: Mapped[int] = mapped_column(BigInteger, index=True)
 
 
 class LoginSession(Base):

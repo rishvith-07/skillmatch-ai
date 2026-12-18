@@ -436,3 +436,27 @@ textarea.control {
     scroll-behavior: auto !important;
   }
 }
+
+.google-auth,
+.google-unavailable {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.google-auth {
+  margin-block: 16px;
+  min-height: 40px;
+}
+.google-unavailable {
+  margin-top: 12px;
+}
+.google-target {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+}
+.google-auth [role='alert'] {
+  color: var(--bad);
+}

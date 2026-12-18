@@ -1,5 +1,6 @@
 """Environment configuration shared by the API, tests and local tools."""
 
+import re
 from pathlib import Path
 from secrets import token_urlsafe
 from typing import Literal
@@ -18,9 +19,21 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("")
     app_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000,http://localhost:8080,http://127.0.0.1:8080"
     session_hours: int = Field(default=24, ge=1, le=720)
+    cpu_threads: int = Field(default=2, ge=1, le=16)
     model_dir: Path = ROOT / "models-cache"
     semantic_enabled: bool = True
-    cpu_threads: int = Field(default=2, ge=1, le=16)
+    google_auth_enabled: bool = False
+    google_client_id: str = ""
+
+    @property
+    def google_client(self) -> str | None:
+        """Keep password and guest access available even when GIS is misconfigured."""
+        client = self.google_client_id.strip()
+        if self.google_auth_enabled and re.fullmatch(
+            r"[0-9]+-[a-zA-Z0-9_-]{5,150}\.apps\.googleusercontent\.com", client
+        ):
+            return client
+        return None
 
     @property
     def origins(self) -> list[str]:

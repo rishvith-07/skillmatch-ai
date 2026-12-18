@@ -9,6 +9,54 @@ from app.main import create_app
 from fastapi.testclient import TestClient
 
 
+def test_v1_upgrade_twice(tmp_path):
+    from app.core.database import build_engine
+    from app.core.migrations import upgrade
+    from app.models import Analysis, Base, LoginSession, RateBucket, User
+    from sqlalchemy import inspect, select
+
+    if os.environ.get("SKILLMATCH_CI_POSTGRES") == "1":
+        assert os.environ.get("PGPORT") and os.environ.get("PGUSER")
+        url = "postgresql://"
+    else:
+        url = f"sqlite:///{(tmp_path / 'v1.db').as_posix()}"
+    engine = build_engine(url)
+    tables = [obj.__table__ for obj in (User, LoginSession, RateBucket, Analysis)]
+    Base.metadata.create_all(engine, tables=tables)
+    owner = uuid4().hex
+    with engine.begin() as conn:
+        conn.execute(
+            User.__table__.insert().values(
+                id=owner,
+                email=owner + "@example.org",
+                name="Test user",
+                password_hash="preserve-me",
+            )
+        )
+        conn.execute(
+            LoginSession.__table__.insert().values(digest=owner, user_id=owner, expires=1234567)
+        )
+        conn.execute(
+            Analysis.__table__.insert().values(
+                id=owner,
+                user_id=owner,
+                role="Analyst",
+                company="Test",
+                score=74.2,
+                result={"skills": []},
+            )
+        )
+        before = [conn.execute(select(t)).all() for t in tables]
+    upgrade(engine)
+    upgrade(engine)
+    with engine.connect() as conn:
+        assert {"provider_identities", "google_challenges"} <= set(inspect(conn).get_table_names())
+        assert [conn.execute(select(t)).all() for t in tables] == before
+        if engine.dialect.name == "sqlite":
+            assert not conn.exec_driver_sql("PRAGMA foreign_key_check").all()
+    engine.dispose()
+
+
 def test_https_account_and_report():
     origin = "https://skillmatch.example.org"
     cluster = os.environ.get("SKILLMATCH_CI_POSTGRES") == "1"

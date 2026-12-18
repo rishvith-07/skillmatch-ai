@@ -8,6 +8,7 @@ import Auth from './Auth'
 function setup(signup = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   client.setQueryData(['session'], null)
+  client.setQueryData(['google-config'], { enabled: false, client_id: null })
   client.setQueryData(['demo'], { resume: '', examples: [] })
   const user = userEvent.setup()
   render(

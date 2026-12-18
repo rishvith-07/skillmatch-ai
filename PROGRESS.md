@@ -4,7 +4,7 @@ V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4f
 
 - [x] 01 Preserve V1 and capture real browser views
 - [x] 02 Design system and device themes
-- [ ] 03 Google verification, linking and account migration
+- [x] 03 Google verification, linking and account migration
 - [ ] 04 Private guest processing and saved account features
 - [ ] 05 Homepage, demo and authentication
 - [ ] 06 Dashboard and resume workspace
@@ -13,4 +13,4 @@ V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4f
 - [ ] 09 Regression, accessibility, visual review and performance
 - [ ] 10 Documentation, GitHub checks and delivery
 
-The V2 design tokens, original mark and light, dark and system preferences are in place. Google remains optional and needs a Web client ID for a live test.
+Google Identity Services, session-bound linking and cancellation implemented. Verified with local test signatures and a controlled certificate response. A real Web client ID is still needed for a live sign-in. GitHub Actions #7 passed the design milestone.

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { GoogleButton } from '../components/GoogleButton'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -85,6 +87,7 @@ function Showcase() {
 }
 export default function Auth({ signup = false }: { signup?: boolean }) {
   const client = useQueryClient()
+  const [verifying, setVerifying] = useState(false)
   const session = useSession()
   const navigate = useNavigate()
   const location = useLocation()
@@ -101,6 +104,13 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
     setError,
   } = useForm<z.infer<typeof fields>>({ resolver: zodResolver(signup ? registration : fields) })
   if (session.data) return <Navigate to={destination} replace />
+  async function finish(data: Account) {
+    await client.cancelQueries({ queryKey: ['session'] })
+    client.removeQueries({ queryKey: ['account'] })
+    client.setQueryData(['session'], data)
+    sessionChannel?.postMessage('refresh')
+    navigate(destination, { replace: true })
+  }
   const submit = handleSubmit(async ({ name, email, password }) => {
     try {
       const data = await api<Account>(signup ? '/auth/register' : '/auth/login', 'POST', {
@@ -108,11 +118,7 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
         email,
         password,
       })
-      await client.cancelQueries({ queryKey: ['session'] })
-      client.removeQueries({ queryKey: ['account'] })
-      client.setQueryData(['session'], data)
-      sessionChannel?.postMessage('refresh')
-      navigate(destination, { replace: true })
+      await finish(data)
     } catch (error) {
       setError('root', { message: message(error) })
     }
@@ -131,6 +137,7 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
               ? 'Start comparing your resume with the roles you want.'
               : 'Log in to review your matches and continue your search.'}
           </p>
+          <GoogleButton onSuccess={finish} onBusy={setVerifying} />
           <form noValidate onSubmit={submit}>
             {signup && (
               <Field
@@ -169,7 +176,7 @@ export default function Auth({ signup = false }: { signup?: boolean }) {
               />
             )}
             {errors.root?.message && <Alert error={new Error(errors.root.message)} />}
-            <button className="btn primary large" disabled={isSubmitting}>
+            <button className="btn primary large" disabled={isSubmitting || verifying}>
               {isSubmitting ? (
                 <>
                   <LoaderCircle size={18} className="spin" />

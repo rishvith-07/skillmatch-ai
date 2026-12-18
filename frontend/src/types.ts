@@ -3,6 +3,8 @@ export type Account = {
   name: string
   email: string
   save_evidence: boolean
+  email_login: boolean
+  google_linked: boolean
   created_at: number
 }
 export type Job = { role: string; company: string; description: string }

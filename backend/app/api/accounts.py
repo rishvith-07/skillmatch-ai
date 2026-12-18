@@ -52,6 +52,8 @@ class Identity(Profile):
     model_config = ConfigDict(from_attributes=True)
     id: str
     created_at: int
+    google_linked: bool
+    email_login: bool
 
 
 class PasswordChange(BaseModel):
@@ -88,7 +90,8 @@ def login(body: Credentials, request: Request, response: Response, db: Db) -> Id
     throttle(request, db, "email", 10, email)
     user = db.scalar(select(User).where(User.email == email))
     password = body.password.get_secret_value()
-    if not check_password(password, user.password_hash if user else dummy_hash) or user is None:
+    allowed = user is not None and user.email_login
+    if not check_password(password, user.password_hash if allowed else dummy_hash) or not allowed:
         raise HTTPException(401, "Email or password is incorrect.")
     if hasher.check_needs_rehash(user.password_hash):
         user.password_hash = hash_password(password)
@@ -121,6 +124,8 @@ def profile(user: Account) -> Identity:
 
 @router.patch("/profile")
 def edit_profile(body: Profile, user: Account, db: Db) -> Identity:
+    if user.google_linked and user.email != body.email.lower():
+        raise HTTPException(409, "Unlink Google before changing your account email.")
     user.name = body.name
     user.email = body.email.lower()
     user.save_evidence = body.save_evidence
@@ -135,6 +140,8 @@ def change_password(
 ):
     throttle(request, db, "password", 10, user.id)
     db.refresh(user)
+    if not user.email_login:
+        raise HTTPException(409, "This account uses Google. Manage your sign-in through Google.")
     if not check_password(body.current_password.get_secret_value(), user.password_hash):
         raise HTTPException(400, "Current password is incorrect.")
     if body.current_password == body.new_password:

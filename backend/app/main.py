@@ -12,10 +12,10 @@ from pydantic import BaseModel
 from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
-from app.api import accounts, analyses, documents
+from app.api import accounts, analyses, documents, google
 from app.core.config import Settings
 from app.core.database import build_engine
-from app.models import Base
+from app.core.migrations import upgrade
 
 
 class Health(BaseModel):
@@ -34,7 +34,7 @@ def create_app(config: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         engine = build_engine(settings.database_url)
         try:
-            Base.metadata.create_all(engine)
+            upgrade(engine)
             app.state.sessions = sessionmaker(engine, expire_on_commit=False)
             yield
         finally:
@@ -43,13 +43,14 @@ def create_app(config: Settings | None = None) -> FastAPI:
     app = FastAPI(
         lifespan=lifespan,
         title="SkillMatch AI",
-        version="1.0.0",
+        version="2.0.0",
         docs_url=None if settings.production else "/api/docs",
         redoc_url=None,
         openapi_url=None if settings.production else "/api/openapi.json",
     )
     app.state.settings = settings
     app.include_router(accounts.router)
+    app.include_router(google.router)
     app.include_router(documents.router)
     app.include_router(analyses.router)
     app.add_middleware(
