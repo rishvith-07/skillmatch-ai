@@ -13,4 +13,4 @@ V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4f
 - [ ] 09 Regression, accessibility, visual review and performance
 - [ ] 10 Documentation, GitHub checks and delivery
 
-Google Identity Services, session-bound linking and cancellation implemented. Verified with local test signatures and a controlled certificate response. A real Web client ID is still needed for a live sign-in. GitHub Actions #7 passed the design milestone.
+Guest processing and one-hour, browser-bound exports are implemented. Saving requires the chosen result, explicit consent and the signed-in account ID. Comparison limits are 3 and 10. Google integration tested with controlled credentials. Live check awaits a Web client ID.

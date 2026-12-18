@@ -2,6 +2,7 @@
 
 import logging
 from contextlib import asynccontextmanager
+from threading import BoundedSemaphore
 from typing import Literal
 
 from fastapi import FastAPI, Request
@@ -12,7 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
-from app.api import accounts, analyses, documents, google
+from app.api import accounts, analyses, documents, google, guest
 from app.core.config import Settings
 from app.core.database import build_engine
 from app.core.migrations import upgrade
@@ -52,6 +53,7 @@ def create_app(config: Settings | None = None) -> FastAPI:
     app.include_router(accounts.router)
     app.include_router(google.router)
     app.include_router(documents.router)
+    app.include_router(guest.router)
     app.include_router(analyses.router)
     app.add_middleware(
         CORSMiddleware,
@@ -60,6 +62,8 @@ def create_app(config: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-SkillMatch"],
     )
+
+    guest_slots = BoundedSemaphore(3)
 
     @app.middleware("http")
     async def boundary(request: Request, call_next):
@@ -71,17 +75,29 @@ def create_app(config: Settings | None = None) -> FastAPI:
             ):
                 return error(403, "Request origin or client header rejected.")
             size = request.headers.get("content-length")
-            limit = 5 * 1024 * 1024 + 16384 if request.url.path == "/api/parse" else 1024 * 1024
+            limit = (
+                5 * 1024 * 1024 + 16384
+                if request.url.path in {"/api/parse", "/api/guest/parse"}
+                else 1024 * 1024
+            )
             if request.method in {"POST", "PATCH"} and (not size or not size.isdecimal()):
                 return error(411, "A content length is required.")
             if size and (len(size) > 10 or not size.isdecimal() or int(size) > limit):
                 return error(413, "The request exceeds the size limit.")
+        guest_work = request.url.path.startswith("/api/guest/")
+        if guest_work and not guest_slots.acquire(blocking=False):
+            return error(
+                429, "Guest analysis is busy. Please try again shortly.", {"Retry-After": "5"}
+            )
         try:
             response = await call_next(request)
         except Exception as exc:
             # Parser and database exceptions may include fragments of a submitted document.
             logging.getLogger(__name__).error("Request failed (%s)", type(exc).__name__)
             response = error(500, "The server could not complete this request. Please try again.")
+        finally:
+            if guest_work:
+                guest_slots.release()
         response.headers.update(
             {
                 "Cache-Control": "no-store",

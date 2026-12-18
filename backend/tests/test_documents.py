@@ -44,6 +44,20 @@ def test_parsers_and_upload(signed, file, data, expected):
     assert response.json()["characters"] == len(expected)
 
 
+@pytest.mark.parametrize(
+    "name,data,expected",
+    [
+        ("demo.pdf", make_pdf("Built an accessible design system"), "accessible"),
+        ("demo.docx", make_docx(), "PostgreSQL"),
+        ("demo.txt", b"Designed and tested data pipelines", "pipelines"),
+    ],
+)
+def test_guest_parser_without_session(client, name, data, expected):
+    response = client.post("/api/guest/parse", files={"file": (name, data)})
+    assert response.status_code == 200 and expected in response.json()["text"]
+    assert client.get("/api/auth/session").json() is None
+
+
 def test_scanned_pdf_help():
     with pytest.raises(DocumentError, match="OCR"):
         parse("resume.pdf", make_pdf(""))

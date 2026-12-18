@@ -27,6 +27,10 @@ class SkillInput(BaseModel):
 
 @router.post("/skills")
 def skills(body: SkillInput, user: Account) -> list[Mention]:
+    return detect(body)
+
+
+def detect(body: SkillInput) -> list[Mention]:
     if not body.text.strip():
         raise HTTPException(422, "Add some text first.")
     return list(analyze_text(body.text, job=body.job).skills.values())
@@ -57,6 +61,10 @@ def extract(suffix: str, data: bytes) -> str:
 
 @router.post("/parse")
 def parse_resume(file: UploadFile, user: Account) -> ParsedDocument:
+    return read_document(file)
+
+
+def read_document(file: UploadFile) -> ParsedDocument:
     try:
         data = file.file.read(MAX_FILE + 1)
         if len(data) > MAX_FILE:

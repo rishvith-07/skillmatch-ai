@@ -103,6 +103,13 @@ def login(body: Credentials, request: Request, response: Response, db: Db) -> Id
 def logout(request: Request, response: Response, db: Db):
     invalidate(request, db)
     db.commit()
+    for suffix in ("-guest", "-gis"):
+        response.delete_cookie(
+            cookie_name(request) + suffix,
+            secure=request.app.state.settings.production,
+            httponly=True,
+            samesite="strict",
+        )
     response.delete_cookie(
         cookie_name(request),
         secure=request.app.state.settings.production,

@@ -2,12 +2,13 @@
 
 from collections import Counter
 from functools import lru_cache
+from threading import BoundedSemaphore
 from typing import Annotated, Literal
 
 from app.core.auth import Account, throttle
 from app.core.config import ROOT, Settings
 from app.core.database import Db
-from app.matching.engine import evaluate
+from app.matching.engine import Result, evaluate
 from app.models import Analysis, User
 from app.schemas import (
     Benchmark,
@@ -58,23 +59,39 @@ def owned(db: Db, user: User, analysis_id: str) -> Analysis:
     return item
 
 
-def save_matches(request: Request, user: User, db: Db, resume: str, jobs: list[Job]) -> list[Saved]:
-    throttle(request, db, "match", 60, user.id)
+inference_slots = BoundedSemaphore(2)
+
+
+def match_jobs(
+    request: Request, resume: str, jobs: list[Job], *, evidence: bool
+) -> list[tuple[Job, Result]]:
+    if not inference_slots.acquire(blocking=False):
+        raise HTTPException(
+            429, "Matching is busy. Try again in a few seconds.", headers={"Retry-After": "5"}
+        )
     try:
         results = evaluate(
             resume,
             [j.description for j in jobs],
             request.app.state.settings,
-            evidence=user.save_evidence,
+            evidence=evidence,
         )
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
+    finally:
+        inference_slots.release()
+    for i, job in enumerate(jobs, start=1):
+        job.role = job.role or ("Untitled role" if len(jobs) == 1 else f"Opportunity {i}")
+    return list(zip(jobs, results, strict=True))
+
+
+def save_matches(request: Request, user: User, db: Db, resume: str, jobs: list[Job]) -> list[Saved]:
+    throttle(request, db, "match", 60, user.id)
     rows = []
-    for i, (job, result) in enumerate(zip(jobs, results, strict=True), start=1):
-        role = job.role or ("Untitled role" if len(jobs) == 1 else f"Opportunity {i}")
+    for job, result in match_jobs(request, resume, jobs, evidence=user.save_evidence):
         row = Analysis(
             user_id=user.id,
-            role=role,
+            role=job.role,
             company=job.company,
             score=result.score,
             result=result.model_dump(mode="json"),
@@ -195,7 +212,10 @@ def clear(user: Account, db: Db, confirm: bool = False):
     response_class=Response,
 )
 def report(analysis_id: str, user: Account, db: Db) -> Response:
-    item = saved(owned(db, user, analysis_id))
+    return download(saved(owned(db, user, analysis_id)))
+
+
+def download(item: Saved) -> Response:
     return Response(
         render_pdf(item),
         media_type="application/pdf",

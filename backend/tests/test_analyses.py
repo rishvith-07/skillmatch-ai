@@ -120,5 +120,5 @@ def test_validation_and_atomicity(signed):
         ).status_code
         == 422
     )
-    assert signed.post("/api/compare", json={"resume": CV, "jobs": [WEB] * 7}).status_code == 422
+    assert signed.post("/api/compare", json={"resume": CV, "jobs": [WEB] * 11}).status_code == 422
     assert signed.get("/api/analyses").json()["total"] == 0

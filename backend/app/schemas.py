@@ -37,7 +37,11 @@ class SingleInput(ResumeInput):
 
 
 class CompareInput(ResumeInput):
-    jobs: list[Job] = Field(min_length=2, max_length=6)
+    jobs: list[Job] = Field(min_length=2, max_length=10)
+
+
+class GuestCompareInput(ResumeInput):
+    jobs: list[Job] = Field(min_length=2, max_length=3)
 
 
 class Record(BaseModel):
