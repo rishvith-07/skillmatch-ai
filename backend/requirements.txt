@@ -1,0 +1,17 @@
+fastapi>=0.119,<0.137
+uvicorn>=0.37,<0.49
+pydantic-settings>=2.10,<3
+email-validator>=2.2,<3
+SQLAlchemy>=2.0.43,<2.1
+psycopg[binary]>=3.2.10,<4
+argon2-cffi>=25.1,<26
+itsdangerous>=2.2,<3
+python-multipart>=0.0.20,<0.1
+pypdf>=6.1,<7
+defusedxml>=0.7.1,<1
+numpy>=2.2,<3
+scikit-learn>=1.7,<1.10
+onnxruntime>=1.23,<1.27
+tokenizers>=0.22,<0.24
+reportlab>=4.4,<5
+httpx>=0.28,<0.29

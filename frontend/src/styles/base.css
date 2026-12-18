@@ -1,0 +1,334 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist/index.css';
+
+:root {
+  color-scheme: light;
+  --bg: #f8f9fd;
+  --paper: #fff;
+  --lift: #fff;
+  --tint: #f5f6fa;
+  --ink: #11162b;
+  --body: #404861;
+  --muted: #626b82;
+  --border: #e4e6f0;
+  --line: #d4d8e6;
+  --primary: #6140e7;
+  --hover: #4e2bd1;
+  --accent: #5a36df;
+  --soft: #f0edff;
+  --good: #047457;
+  --good-bg: #e6f8f1;
+  --warn: #994908;
+  --warn-bg: #fff3e0;
+  --bad: #b63647;
+  --bad-bg: #ffeff1;
+  --track: #efeff8;
+  --chart: #7453f6;
+  --chart-2: #2d9f86;
+  --chart-3: #f0a047;
+  --shadow: 0 1px 2px #17163306, 0 4px 14px #17163303;
+  --pop: 0 18px 50px -14px #2320522b, 0 3px 10px -3px #2320520e;
+  --radius: 18px;
+  --control: 10px;
+  --gutter: clamp(20px, 4vw, 60px);
+  --gap: clamp(16px, 2vw, 24px);
+  --ease: 180ms cubic-bezier(0.2, 0.75, 0.35, 1);
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #10111b;
+  --paper: #191b29;
+  --lift: #202232;
+  --tint: #202232;
+  --ink: #f6f6ff;
+  --body: #d1d3e5;
+  --muted: #acb1cb;
+  --border: #303244;
+  --line: #414459;
+  --primary: #6949ec;
+  --hover: #7755f4;
+  --accent: #b49bff;
+  --soft: #302950;
+  --good: #6cdeb9;
+  --good-bg: #15342f;
+  --warn: #ffbf73;
+  --warn-bg: #392a22;
+  --bad: #ff9eab;
+  --bad-bg: #40232f;
+  --track: #303147;
+  --chart: #9d82ff;
+  --chart-2: #54cfac;
+  --chart-3: #ffc07e;
+  --shadow: 0 2px 6px #0001;
+  --pop: 0 20px 42px #0004;
+}
+body {
+  min-width: 320px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+}
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(28px, 3vw, 36px);
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+p {
+  color: var(--body);
+}
+a,
+button,
+summary,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+summary,
+select,
+label[for] {
+  cursor: pointer;
+}
+button,
+a,
+summary,
+input,
+textarea,
+select {
+  transition:
+    color var(--ease),
+    background-color var(--ease),
+    box-shadow var(--ease),
+    border-color var(--ease),
+    transform var(--ease);
+}
+:focus-visible {
+  outline: 3px solid var(--chart);
+  outline-offset: 4px;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+svg {
+  flex-shrink: 0;
+}
+::selection {
+  background: #c7b9ff;
+  color: #1d1552;
+}
+.btn,
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: var(--control);
+  font-weight: 560;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn.primary {
+  background: linear-gradient(180deg, #ffffff10, transparent), var(--primary);
+  color: white;
+  border-color: #4e28c33b;
+  box-shadow:
+    inset 0 1px #ffffff24,
+    0 2px 5px #321bb825;
+}
+.btn.primary:hover:not(:disabled) {
+  background-color: var(--hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 13px #5431c32e;
+}
+.btn.secondary {
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.btn.ghost,
+.icon-btn {
+  color: var(--body);
+}
+.btn.ghost:hover,
+.icon-btn:hover,
+.btn.secondary:hover {
+  background: var(--tint);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn.danger {
+  background: #bc3145;
+  color: white;
+}
+.btn.small {
+  min-height: 36px;
+  font-size: 13px;
+  padding: 0 13px;
+  border-radius: 9px;
+}
+.btn.large {
+  min-height: 52px;
+  font-size: 16px;
+  padding: 0 22px;
+  gap: 10px;
+  border-radius: 12px;
+}
+.icon-btn {
+  padding: 0;
+  width: 38px;
+  min-height: 38px;
+  border-radius: 9px;
+}
+.link {
+  color: var(--accent);
+  font-weight: 560;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.muted {
+  color: var(--muted);
+}
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.padded {
+  padding: var(--gap);
+}
+.note,
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-radius: 12px;
+  padding: 12px 15px;
+  font-size: 14px;
+  background: var(--soft);
+  color: var(--accent);
+}
+.error {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 0;
+}
+.control {
+  display: block;
+  font-size: 15px;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px #16182b06;
+  border-radius: var(--control);
+  padding: 10px 12px;
+  font-weight: 420;
+}
+.control::placeholder {
+  color: var(--muted);
+  opacity: 0.88;
+}
+.control:focus {
+  border-color: var(--chart);
+  box-shadow: 0 0 0 3px var(--soft);
+  outline: none;
+}
+textarea.control {
+  resize: vertical;
+  line-height: 1.65;
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 600px) {
+  .control {
+    font-size: 16px;
+  }
+  .btn.large {
+    font-size: 15px;
+    padding: 0 17px;
+  }
+  .btn {
+    padding: 0 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
