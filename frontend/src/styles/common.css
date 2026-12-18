@@ -1,0 +1,236 @@
+.loader,
+.empty,
+.not-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.loader {
+  min-height: 45vh;
+  color: var(--muted);
+  font-weight: 500;
+}
+.loader svg {
+  color: var(--accent);
+}
+.loader.compact {
+  min-height: 90px;
+  font-size: 14px;
+}
+.empty,
+.not-found {
+  flex-direction: column;
+  padding: 56px 22px;
+}
+.empty p,
+.not-found p {
+  max-width: 430px;
+  color: var(--muted);
+}
+.empty .btn,
+.not-found .btn {
+  margin-top: 6px;
+}
+.not-found {
+  min-height: 80vh;
+}
+.not-found > span {
+  font-size: 84px;
+  color: var(--accent);
+  letter-spacing: -0.07em;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.icon-tile {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 14px;
+  width: 50px;
+  height: 50px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #0b0c2166;
+  backdrop-filter: blur(4px);
+  animation: appear 0.15s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 71;
+  background: var(--paper);
+  box-shadow: var(--pop);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  width: min(450px, calc(100% - 28px));
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 24px;
+  animation: appear 0.2s ease-out;
+  overscroll-behavior: contain;
+}
+.modal.wide {
+  width: min(760px, calc(100% - 28px));
+  padding: clamp(18px, 4vw, 30px);
+}
+.modal h2 {
+  font-size: 22px;
+}
+.modal-description {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 4px 0 21px;
+  overflow-wrap: anywhere;
+}
+.score-ring {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  line-height: 1;
+}
+.score-ring svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.score-ring > div {
+  position: relative;
+  display: grid;
+  text-align: center;
+  gap: 5cqw;
+}
+.score-ring strong {
+  font-size: 25cqw;
+  letter-spacing: -0.065em;
+  font-weight: 660;
+}
+.score-ring small {
+  font-size: 0.64em;
+  margin-left: 2px;
+  letter-spacing: -0.03em;
+}
+.score-ring span {
+  font-size: 8.6cqw;
+  letter-spacing: -0.018em;
+  color: var(--muted);
+  font-weight: 480;
+}
+.meter {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.meter span {
+  color: var(--body);
+  font-weight: 480;
+}
+.meter b {
+  font-weight: 620;
+}
+.meter-track {
+  width: 100%;
+  height: 7px;
+  background: var(--track);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.meter-track > div {
+  height: 100%;
+  background: linear-gradient(90deg, #9075f9, #6443ed);
+  border-radius: 10px;
+}
+.tag {
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 510;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.good {
+  background: var(--good-bg);
+  color: var(--good);
+}
+.gap {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.tag-list {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.select-wrap {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.select-wrap select {
+  appearance: none;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+}
+.select-wrap svg {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.select-wrap option {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+}
+details > summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details > summary > svg:last-child {
+  transition: transform var(--ease);
+}
+details[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+@media (max-width: 580px) {
+  .modal {
+    padding: 18px;
+  }
+  .modal h2 {
+    font-size: 20px;
+  }
+  .tag {
+    font-size: 12px;
+  }
+  .meter {
+    font-size: 13px;
+  }
+}

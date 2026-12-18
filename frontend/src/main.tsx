@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
-import { Brand, ThemeButton } from './components/Brand'
+import App from './App'
 import './styles/base.css'
 
 const queryClient = new QueryClient({
@@ -15,10 +15,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
-          <header className="between padded">
-            <Brand />
-            <ThemeButton />
-          </header>
+          <App />
         </BrowserRouter>
       </MotionConfig>
     </QueryClientProvider>

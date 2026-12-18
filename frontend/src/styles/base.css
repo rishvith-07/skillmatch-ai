@@ -1,5 +1,30 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/geist/index.css';
+.input-wrap {
+  position: relative;
+}
+.input-wrap.password .control {
+  padding-right: 46px;
+}
+.input-wrap .icon-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.form-field .field-error,
+.form-field .hint {
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 430;
+}
+.form-field .hint {
+  color: var(--muted);
+}
+.control[aria-invalid='true'] {
+  border-color: var(--bad);
+}
 
 :root {
   color-scheme: light;
