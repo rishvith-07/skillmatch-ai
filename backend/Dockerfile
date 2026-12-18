@@ -10,12 +10,16 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: -r backend/requirem
     && python -m pip check
 COPY scripts/fetch_model.py scripts/
 ARG INCLUDE_MODEL=true
-RUN if [ "$INCLUDE_MODEL" = "true" ]; then python scripts/fetch_model.py; fi
+# The installer creates owner-only temporary files. The API runs as a separate user.
+RUN if [ "$INCLUDE_MODEL" = "true" ]; then \
+    python scripts/fetch_model.py && chmod 0444 models-cache/model.onnx models-cache/tokenizer.json; fi
 COPY backend/app/ backend/app/
 COPY data/ data/
 COPY evaluation/results/benchmark.json evaluation/results/
 ENV DATABASE_URL=sqlite:////srv/skillmatch/storage/skillmatch.db
 USER skillmatch
+RUN if [ "$INCLUDE_MODEL" = "true" ]; then \
+    test -r models-cache/model.onnx && test -r models-cache/tokenizer.json; fi
 EXPOSE 8000
 HEALTHCHECK --interval=20s --timeout=5s --start-period=35s --retries=4 \
     CMD python -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health',timeout=4)"

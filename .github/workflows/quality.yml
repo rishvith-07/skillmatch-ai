@@ -63,15 +63,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build and smoke-test both services
+      - name: Build the API and web images
         run: |
           docker compose config --quiet
-          docker compose up -d --build --wait --wait-timeout 150
-          curl -fsS http://127.0.0.1:8080/api/health | grep -q '"semantic_files":true'
-          curl -fsS http://127.0.0.1:8080/dashboard | grep -q 'id="root"'
+          docker compose build
+      - name: Start the services and wait for health checks
+        run: docker compose up -d --no-build --wait --wait-timeout 150
+      - name: Confirm model files and client-side routing through Nginx
+        run: |
+          curl -fsS http://127.0.0.1:8080/api/health | grep '"semantic_files":true'
+          curl -fsS http://127.0.0.1:8080/dashboard | grep 'id="root"'
+      - name: Confirm inference with the non-root API user
+        run: |
           curl -fsS http://127.0.0.1:8080/api/demo -o /tmp/skillmatch-demo.json
           grep -q 'all-MiniLM' /tmp/skillmatch-demo.json
-          python3 scripts/check_containers.py
+      - name: Exercise accounts, persistence and reports through Nginx
+        run: python3 scripts/check_containers.py
       - name: Show service state on failure
         if: failure()
         run: |

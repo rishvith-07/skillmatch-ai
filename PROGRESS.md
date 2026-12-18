@@ -1,8 +1,8 @@
 # SkillMatch AI · Build status
 
-**Now** · 11 — Exercise CI, PostgreSQL and the Compose stack.
-**Verified** · 48 Python, 6 frontend and 11 browser tests passed locally. PowerShell startup passed with and without MiniLM. Compose config validated. Local Docker engine stopped with WSL absent.
-**Next** · Check Linux runner results and audit scoring edge cases before final documentation.
+**Now** · 11 — Recheck container startup as the unprivileged application user.
+**Verified** · GitHub Linux verification passed including PostgreSQL, Chromium and the synthetic benchmark. The first container check failed. Compose config passed locally.
+**Next** · Check the separate build, health, inference and account tests. Local Docker engine stopped with WSL absent.
 
 - [x] 01 Environment and dependencies
 - [x] 02 Architecture and design system
