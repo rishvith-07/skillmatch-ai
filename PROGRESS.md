@@ -1,8 +1,8 @@
 # SkillMatch AI · Build status
 
 **Now** · All 12 build phases complete. Run scripts/start.ps1 on Windows or python3.12 scripts/dev.py on Linux.
-**Verified** · Clean Windows setup, 55 Python tests, 7 frontend tests, 12 browser tests, 112 page views, 28 axe scans, 384 synthetic pairs and the README client. GitHub run 50321600156 verified Linux, PostgreSQL, both images and container workflows.
-**Next** · See the README badge for current CI. Local Docker is stopped with WSL absent. Native startup works. Public hosting was outside scope.
+**Verified** · Clean Windows setup, 55 Python tests, 7 frontend tests, 12 browser tests, 112 page views, 28 axe scans and 384 synthetic pairs. GitHub run 50321600156 passed Linux, PostgreSQL, browser checks and Docker build and smoke tests. The documented API example returned 85.0%. The sample PDF and long reports were rendered and reviewed after adding skill counts and the encoder name. Local Docker is stopped because WSL is unavailable.
+**Next** · Verify the final report change on GitHub, then share startup and learning links.
 
 - [x] 01 Environment and dependencies
 - [x] 02 Architecture and design system

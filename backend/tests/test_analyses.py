@@ -53,6 +53,8 @@ def test_history_report_and_deletion(signed):
     text = " ".join(p.extract_text() for p in pages)
     assert "Web Engineer" in text and "A & B" in text and "GraphQL" in text
     assert f"{result['score']:g}%" in text and "Practice project" in text
+    assert "(4/4)" in text and "(1/3)" in text and "(5/7)" in text
+    assert "Text encoder" not in text and "unavailable" in text
     assert "maya@example.com" not in text
     assert signed.delete(path).status_code == 204
     assert signed.get(path).status_code == 404

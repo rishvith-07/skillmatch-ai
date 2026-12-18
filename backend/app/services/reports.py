@@ -51,15 +51,34 @@ def paragraph(text, size=9, *, bold=False, color=INK, align=0, leading=None):
     )
 
 
+def brand_mark(canvas, x, y):
+    # Draw the folded ribbon from frontend/public/mark.svg as vector paths at print size.
+    canvas.saveState()
+    canvas.translate(x, y)
+    canvas.scale(0.62, -0.62)
+    ribbon = canvas.beginPath()
+    ribbon.moveTo(4, 14.2)
+    ribbon.lineTo(17.5, 4)
+    ribbon.curveTo(19, 2.9, 21, 2.9, 22.6, 4)
+    ribbon.lineTo(36.1, 14.2)
+    ribbon.curveTo(37.2, 15, 37.2, 16.6, 36.1, 17.4)
+    for point in [(20, 29.5), (12.5, 23.8), (23, 15.9), (20, 13.7), (9.5, 21.7), (4, 17.4)]:
+        ribbon.lineTo(*point)
+    ribbon.curveTo(2.9, 16.6, 2.9, 15, 4, 14.2)
+    ribbon.close()
+    canvas.setFillColor(colors.HexColor("#8866FF"))
+    canvas.drawPath(ribbon, stroke=0, fill=1)
+    canvas.translate(40, 40)
+    canvas.rotate(180)
+    canvas.setFillColor(colors.HexColor(VIOLET))
+    canvas.drawPath(ribbon, stroke=0, fill=1)
+    canvas.restoreState()
+
+
 def head_foot(canvas, doc):
     canvas.saveState()
     h = A4[1]
-    canvas.setFillColor(colors.HexColor(VIOLET))
-    canvas.roundRect(42, h - 51, 21, 21, 6, fill=1, stroke=0)
-    canvas.setLineWidth(2)
-    canvas.setStrokeColor(colors.white)
-    canvas.line(47, h - 41, 51, h - 45)
-    canvas.line(51, h - 45, 58, h - 36)
+    brand_mark(canvas, 40, h - 28)
     canvas.setFont("VeraBold", 13)
     canvas.setFillColor(colors.HexColor(INK))
     canvas.drawString(70, h - 45, "SkillMatch AI")
@@ -118,6 +137,13 @@ def render_pdf(result: Saved) -> bytes:
     gaps = sorted(
         (s for s in result.skills if not s.matched), key=lambda s: s.importance != "required"
     )
+    required_gaps = sum(s.importance == "required" for s in gaps)
+    counts = (
+        f"{len(matched)} of {len(result.skills)} skills matched    /    "
+        f"{required_gaps} required gap{'s' if required_gaps != 1 else ''}"
+        if result.skills
+        else "Based on text similarity alone"
+    )
     story = [
         paragraph(result.role, 21, bold=True),
         Spacer(1, 4),
@@ -135,11 +161,7 @@ def render_pdf(result: Saved) -> bytes:
                 [
                     paragraph(result.interpretation, 14, bold=True, color="#FFFFFF"),
                     Spacer(1, 5),
-                    paragraph(
-                        f"{len(matched)} skills matched    /    {len(gaps)} gaps    /    {sum(s.importance == 'required' for s in gaps)} required gaps",
-                        9,
-                        color="#EDEAFF",
-                    ),
+                    paragraph(counts, 9, color="#EDEAFF"),
                 ],
             ]
         ],
@@ -167,6 +189,10 @@ def render_pdf(result: Saved) -> bytes:
         ("semantic", "Semantic similarity"),
     ):
         component = result.components[name]
+        if name in {"required", "preferred", "keyword"}:
+            skills = [s for s in result.skills if name == "keyword" or s.importance == name]
+            if skills:
+                label += f"  ({sum(s.matched for s in skills)}/{len(skills)})"
         rows.append(
             [
                 paragraph(label, 9, bold=True),
@@ -186,6 +212,15 @@ def render_pdf(result: Saved) -> bytes:
             ),
         ]
     )
+    if result.semantic_model:
+        story.extend(
+            [
+                Spacer(1, 5),
+                paragraph(
+                    f"Text encoder   /   {result.semantic_model}", 8.5, bold=True, color=VIOLET
+                ),
+            ]
+        )
     for warning in result.warnings:
         story.extend([Spacer(1, 4), paragraph(warning, 8.5, color=AMBER)])
     if matched:
@@ -239,17 +274,36 @@ def render_pdf(result: Saved) -> bytes:
     )
     for index, advice in enumerate(result.recommendations, 1):
         block = [
-            Spacer(1, 14),
+            Spacer(1, 9),
             paragraph(f"{index:02}   /   {advice.priority.upper()}", 8, bold=True, color=VIOLET),
-            Spacer(1, 3),
-            paragraph(advice.title, 11, bold=True),
-            Spacer(1, 4),
-            paragraph(advice.text, 9.2),
+            Spacer(1, 5),
+            paragraph(advice.title, 12, bold=True),
+            Spacer(1, 5),
+            paragraph(advice.text, 10),
         ]
         if advice.project:
-            block.extend(
-                [Spacer(1, 4), paragraph("Practice project — " + advice.project, 9.2, color=MUTED)]
+            project = Table(
+                [
+                    [
+                        [
+                            paragraph("Practice project", 9, bold=True, color=VIOLET),
+                            Spacer(1, 3),
+                            paragraph(advice.project, 9.5),
+                        ]
+                    ]
+                ],
+                colWidths=[WIDTH],
+                hAlign="LEFT",
+                style=[
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(PAPER)),
+                    ("LINEBEFORE", (0, 0), (0, -1), 2, colors.HexColor(VIOLET)),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 12),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+                    ("TOPPADDING", (0, 0), (-1, -1), 7),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ],
             )
+            block.extend([Spacer(1, 8), project])
         story.append(KeepTogether(block))
     if result.skills:
         evidence = [["Skill", "Priority", "Evidence or gap"]]
