@@ -36,9 +36,16 @@ jobs:
           python scripts/fetch_model.py
       - name: Python checks including MiniLM
         run: |
-          ruff check backend scripts evaluation
-          ruff format --check backend scripts evaluation
+          ruff check backend scripts evaluation docs/learning/examples
+          ruff format --check backend scripts evaluation docs/learning/examples
           python -m pytest -q
+      - name: Check local documentation links, measurements and runnable examples
+        run: |
+          python scripts/check_docs.py
+          python docs/learning/examples/cosine.py
+          python docs/learning/examples/tfidf.py
+          python docs/learning/examples/compare.py
+          python docs/learning/examples/compare.py --baseline
       - name: Exercise HTTPS account, analysis and export with a temporary PostgreSQL cluster
         run: SKILLMATCH_CI_POSTGRES=1 pg_virtualenv python -m pytest -q backend/tests/test_deployment.py
       - name: Web quality and bundle

@@ -1,8 +1,8 @@
 # SkillMatch AI · Build status
 
-**Now** · 12 — Write the walkthrough, interview practice and release notes.
-**Verified** · 55 Python, 7 frontend and 12 browser tests passed locally. GitHub run 50320743525 passed both Linux jobs including PostgreSQL, images, inference, Nginx and PDF export. Local Docker engine stopped with WSL absent.
-**Next** · Perform an isolated setup, verify examples and links, then confirm the final GitHub checks.
+**Now** · All 12 build phases complete. Run scripts/start.ps1 on Windows or python3.12 scripts/dev.py on Linux.
+**Verified** · Clean Windows setup, 55 Python tests, 7 frontend tests, 12 browser tests, 112 page views, 28 axe scans, 384 synthetic pairs and the README client. GitHub run 50321600156 verified Linux, PostgreSQL, both images and container workflows.
+**Next** · See the README badge for current CI. Local Docker is stopped with WSL absent. Native startup works. Public hosting was outside scope.
 
 - [x] 01 Environment and dependencies
 - [x] 02 Architecture and design system
@@ -15,4 +15,4 @@
 - [x] 09 Application pages
 - [x] 10 Integration and visual review
 - [x] 11 Testing, deployment and CI
-- [ ] 12 Documentation, audit and remote verification
+- [x] 12 Documentation, audit and remote verification

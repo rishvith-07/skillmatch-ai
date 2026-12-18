@@ -177,7 +177,9 @@ def main():
         demo = json.loads(wait_for(web_url + "/api/demo", children))
         if len(demo["examples"]) != 3:
             raise RuntimeError("The demo response is incomplete.")
-        mode = demo["examples"][0]["result"]["semantic_model"] or "baseline mode"
+        mode = (demo["examples"][0]["result"]["semantic_model"] or "baseline mode").replace(
+            " · ", " / "
+        )
         print(f"SkillMatch AI ready at {web_url} ({mode})", flush=True)
         if args.check:
             return
