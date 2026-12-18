@@ -1,0 +1,472 @@
+.result-hero {
+  display: grid;
+  grid-template-columns: 1.14fr 1fr;
+  align-items: stretch;
+  overflow: hidden;
+}
+.result-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 1.8vw, 32px);
+  padding: clamp(18px, 2.3vw, 36px);
+  border-right: 1px solid var(--border);
+  background: radial-gradient(
+    ellipse at 20% 88%,
+    color-mix(in srgb, var(--soft) 90%, transparent),
+    transparent 76%
+  );
+}
+.result-summary .score-ring {
+  flex: 1 0 42%;
+  max-width: 198px;
+}
+.result-intro {
+  flex: 1;
+  min-width: 0;
+}
+.micro-label {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 630;
+  font-size: 11px;
+}
+.result-intro h2 {
+  font-size: clamp(24px, 2vw, 30px);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  margin: 8px 0 12px;
+}
+.result-intro p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.result-intro p strong {
+  color: var(--body);
+  font-weight: 630;
+}
+.result-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 540;
+  padding: 6px 9px;
+  margin-top: 18px;
+  border-radius: 8px;
+}
+.result-breakdown {
+  padding: clamp(18px, 2vw, 32px);
+  min-width: 0;
+}
+.result-breakdown h2 {
+  font-size: 17px;
+}
+.result-breakdown > .between {
+  flex-wrap: wrap;
+}
+.signal-bars {
+  display: grid;
+  gap: 11px;
+  margin-top: 18px;
+}
+.signal-bars .meter {
+  font-size: 13px;
+  gap: 5px;
+}
+.signal-bars .meter-track {
+  height: 6px;
+}
+.result-links,
+.comparison-cta {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+.result-links {
+  margin-top: -6px;
+}
+.result-links p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.result-links .link {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.analysis-columns {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: start;
+  gap: var(--gap);
+}
+.skill-overview > .between {
+  flex-wrap: wrap;
+}
+.skill-part {
+  margin-top: 23px;
+}
+.skill-part h3 {
+  font-size: 15px;
+  font-weight: 580;
+  margin-bottom: 12px;
+}
+.skill-part h3 span {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  display: inline-block;
+  text-align: center;
+  width: 24px;
+  line-height: 20px;
+  background: var(--tint);
+  border-radius: 6px;
+  color: var(--muted);
+}
+.skill-part .tag-list {
+  gap: 9px;
+}
+.skill-part .tag {
+  font-size: 14px;
+  padding: 7px 10px;
+}
+.tag.low {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.skill-part .tag[aria-pressed='true'] {
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+.skill-part .tag:hover {
+  transform: translateY(-2px);
+}
+.evidence {
+  margin-top: 17px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.evidence span,
+.practice span {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 570;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.evidence p,
+.recommendations details p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin-top: 7px;
+  color: var(--body);
+}
+.recommendations .row svg,
+.personal-models > .row svg {
+  color: var(--accent);
+}
+.recommendations details:first-of-type {
+  margin-top: 18px;
+}
+.recommendations details,
+.skill-groups details,
+.model-notes details {
+  border-top: 1px solid var(--border);
+}
+.recommendations details:last-child:not([open]) summary,
+.skill-groups .skill-part:last-child details:last-child:not([open]) summary {
+  padding-bottom: 0;
+}
+.recommendations summary,
+.calculation summary,
+.skill-groups summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+}
+.recommendations summary > span {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  border-radius: 9px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 620;
+  flex-shrink: 0;
+}
+.recommendations summary > div,
+.skill-groups summary > div,
+.calculation summary span {
+  flex: 1;
+  min-width: 0;
+}
+.recommendations summary small,
+.priority {
+  font-size: 12px;
+  font-weight: 510;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+.recommendations summary h3 {
+  font-size: 15px;
+  font-weight: 570;
+  line-height: 1.38;
+}
+.recommendations details > div {
+  margin: -6px 0 20px 41px;
+}
+.practice {
+  margin-top: 13px;
+  background: color-mix(in srgb, var(--soft) 61%, var(--paper));
+  border-radius: 12px;
+  padding: 15px;
+}
+.calculation {
+  padding: 0 var(--gap);
+}
+.calculation summary {
+  padding: 19px 0;
+  font-size: 16px;
+  font-weight: 570;
+  letter-spacing: -0.023em;
+}
+.calculation summary > svg:first-child {
+  color: var(--accent);
+}
+.calculation > div {
+  padding: 0 0 22px;
+}
+.calculation p,
+.model-notes p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.calculation li {
+  padding: 15px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+}
+.calculation ul {
+  margin: 12px 0 18px;
+}
+.calculation li h3 {
+  font-size: 15px;
+}
+.calculation li p {
+  margin-bottom: 0;
+}
+.calculation li > div:nth-child(2) {
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--body);
+}
+.calculation li strong {
+  color: var(--accent);
+}
+.comparison-cta {
+  padding: var(--gap);
+  background: linear-gradient(115deg, var(--paper), var(--soft));
+}
+.skills-columns {
+  grid-template-columns: 1.18fr 1fr;
+}
+.skill-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 19px;
+}
+.skill-filters .search-input {
+  grid-column: 1/-1;
+}
+.skill-groups summary {
+  padding: 13px 0;
+}
+.skill-groups summary strong {
+  font-size: 14px;
+  font-weight: 570;
+}
+.skill-groups summary p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.priority {
+  background: var(--tint);
+  padding: 3px 8px;
+  border-radius: 7px;
+}
+.priority.required {
+  background: var(--soft);
+  color: var(--accent);
+}
+.skill-groups .evidence {
+  margin: 0 0 17px;
+}
+.personal-scores {
+  margin: 24px 0 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 42px;
+}
+.personal-models .note {
+  margin-top: 18px;
+}
+.model-notes h2 {
+  margin-bottom: 20px;
+}
+.model-notes details {
+  padding: 14px 0;
+}
+.model-notes details:last-child {
+  padding-bottom: 0;
+}
+.model-notes summary {
+  font-size: 15px;
+  font-weight: 550;
+}
+.model-notes p {
+  margin-top: 9px;
+}
+@media (max-width: 1210px) {
+  .result-hero {
+    grid-template-columns: 1fr 1fr;
+  }
+  .result-summary {
+    padding: 20px;
+    gap: 13px;
+  }
+  .result-intro h2 {
+    font-size: 23px;
+  }
+  .result-summary .score-ring {
+    max-width: 174px;
+  }
+  .result-flag {
+    font-size: 11px;
+  }
+  .analysis-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+  .skill-filters .select-wrap select {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1080px) and (min-width: 961px), (max-width: 850px) {
+  .result-hero {
+    grid-template-columns: 1fr;
+  }
+  .result-summary {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    gap: 24px;
+  }
+  .result-intro {
+    flex: 0 1 auto;
+  }
+  .result-summary .score-ring {
+    max-width: 159px;
+    flex: 0 1 40%;
+  }
+  .result-intro h2 {
+    font-size: 25px;
+  }
+  .result-flag {
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  .signal-bars {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 30px;
+  }
+  .analysis-columns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .result-links,
+  .comparison-cta {
+    flex-wrap: wrap;
+    gap: 11px;
+  }
+  .result-links p {
+    align-items: flex-start;
+  }
+  .calculation li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .comparison-cta .btn {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 590px) {
+  .result-summary {
+    gap: 12px;
+    padding: 20px 14px;
+    justify-content: flex-start;
+  }
+  .result-summary .score-ring {
+    flex: 0 0 39%;
+  }
+  .result-intro h2 {
+    font-size: 21px;
+    margin: 6px 0 8px;
+  }
+  .result-intro p {
+    font-size: 13px;
+  }
+  .result-flag {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .micro-label {
+    font-size: 10px;
+  }
+  .signal-bars,
+  .personal-scores {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .result-breakdown {
+    padding: 16px;
+  }
+  .result-breakdown h2 {
+    font-size: 16px;
+  }
+  .result-breakdown .switcher button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .recommendations details > div {
+    margin-left: 0;
+  }
+  .skill-overview .link {
+    font-size: 13px;
+  }
+  .skill-part .tag {
+    font-size: 13px;
+  }
+  .calculation summary {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .skill-filters .select-wrap select {
+    font-size: 13px;
+  }
+}

@@ -11,7 +11,8 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { motion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import * as motion from 'motion/react-m'
 import { useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { exportReport, message, percent } from '../services/api'
@@ -127,6 +128,7 @@ export function ScoreRing({
 }) {
   const key = useId().replaceAll(':', '')
   const value = Math.max(0, Math.min(100, score))
+  const reduced = useReducedMotion()
   return (
     <div
       className="score-ring"
@@ -153,9 +155,9 @@ export function ScoreRing({
           stroke={'url(#' + key + ')'}
           fill="none"
           strokeLinecap={value ? 'round' : 'butt'}
-          initial={{ pathLength: 0 }}
+          initial={reduced ? false : { pathLength: 0 }}
           animate={{ pathLength: value / 100 }}
-          transition={{ duration: 1.05, ease: [0.2, 0.78, 0.25, 1] }}
+          transition={{ duration: reduced ? 0 : 1.05, ease: [0.2, 0.78, 0.25, 1] }}
         />
       </svg>
       <div>
@@ -179,6 +181,7 @@ export function Meter({
   color?: string
   extra?: string
 }) {
+  const reduced = useReducedMotion()
   return (
     <div className="meter">
       <div className="between">
@@ -187,9 +190,9 @@ export function Meter({
       </div>
       <div className="meter-track">
         <motion.div
-          initial={{ width: '0%' }}
+          initial={reduced ? false : { width: '0%' }}
           animate={{ width: (score ?? 0) + '%' }}
-          transition={{ duration: 0.65, ease: 'easeOut' }}
+          transition={{ duration: reduced ? 0 : 0.65, ease: 'easeOut' }}
           style={{ background: color }}
         />
       </div>

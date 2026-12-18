@@ -1,0 +1,234 @@
+.editor-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.editor-grid > .editor {
+  min-height: 446px;
+}
+.editor-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.editor-title > span {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+.editor-title h2 {
+  flex: 1;
+}
+.editor-title .icon-btn:hover {
+  color: var(--bad);
+}
+.text-control {
+  color: var(--muted);
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+}
+.text-control:hover {
+  color: var(--accent);
+}
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 36px 20px;
+  min-height: 208px;
+  flex: 1;
+  width: 100%;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 42%, var(--border));
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--soft) 35%, var(--paper));
+  color: var(--muted);
+  font-size: 14px;
+}
+.dropzone > * {
+  pointer-events: none;
+}
+.dropzone.dragging,
+.dropzone:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.upload-icon {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 2px 9px #3b2f7a12;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  margin-bottom: 9px;
+}
+.dropzone strong {
+  color: var(--ink);
+  font-weight: 580;
+  font-size: 17px;
+}
+.dropzone small {
+  font-size: 12px;
+  margin-top: 6px;
+}
+.editor-hint,
+.editor .field-error {
+  font-size: 13px;
+  color: var(--muted);
+}
+.editor .field-error {
+  color: var(--bad);
+}
+.extracted {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 540;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: var(--good-bg);
+  color: var(--good);
+}
+.extracted span {
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.extracted small {
+  font-size: 12px;
+}
+.job-labels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.editor-text {
+  flex: 1;
+}
+.editor-text .between > span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 430;
+}
+.editor-text textarea {
+  min-height: 220px;
+  flex: 1;
+}
+.compact-editor {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.compact-editor .editor-title {
+  margin-right: 16px;
+}
+.compact-editor .switcher {
+  min-width: 270px;
+}
+.compact-editor .dropzone,
+.compact-editor .editor-text,
+.compact-editor .editor-hint,
+.compact-editor .error,
+.compact-editor .field-error {
+  grid-column: 1/-1;
+}
+.compact-editor .dropzone {
+  min-height: 145px;
+  padding: 18px;
+}
+.compact-editor .editor-text textarea {
+  min-height: 130px;
+}
+.compact-editor .upload-icon {
+  display: none;
+}
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 21px;
+  flex-wrap: wrap;
+}
+.form-actions > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  flex: 1;
+  min-width: 230px;
+  max-width: 555px;
+}
+.form-actions > div svg {
+  color: var(--accent);
+  margin-top: 2px;
+}
+.form-actions p {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 1130px) {
+  .job-labels {
+    gap: 10px;
+  }
+  .job-labels label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 890px) {
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+  .editor-grid > .editor {
+    min-height: auto;
+  }
+  .compact-editor {
+    display: flex;
+    align-items: stretch;
+  }
+  .compact-editor .switcher {
+    min-width: 0;
+  }
+  .editor-title {
+    margin-right: 0;
+  }
+  .dropzone {
+    min-height: 195px;
+    padding: 29px 12px;
+  }
+}
+@media (max-width: 580px) {
+  .form-actions .btn {
+    width: 100%;
+  }
+  .form-actions p {
+    font-size: 13px;
+  }
+  .editor {
+    gap: 16px;
+  }
+  .job-labels {
+    grid-template-columns: 1fr;
+  }
+  .editor-text textarea {
+    min-height: 185px;
+  }
+  .compact-editor .editor-title {
+    margin-right: 0;
+  }
+}

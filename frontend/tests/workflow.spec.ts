@@ -1,0 +1,182 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
+
+const sample = (name: string) => resolve('..', 'data', 'samples', name + '.txt')
+const password = 'A sample passphrase 394'
+async function login(page: Page, email: string, phrase = password) {
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(phrase)
+  await page.getByRole('button', { name: 'Log in' }).click()
+}
+async function logout(page: Page) {
+  await page.getByRole('button', { name: 'Profile menu' }).click()
+  await page.getByRole('menuitem', { name: 'Log out' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+}
+async function register(page: Page, email: string) {
+  await page.getByLabel('Full name').fill('Maya Chen')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('heading', { name: 'Welcome, Maya' })).toBeVisible()
+}
+function monitor(page: Page) {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (event) => {
+    if (event.type() === 'error') errors.push(event.text().slice(0, 200))
+  })
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(response.status() + ' ' + new URL(response.url()).pathname)
+  })
+  return errors
+}
+
+test('landing demo switches roles, exposes the sources and navigates to the methodology', async ({
+  page,
+}) => {
+  const errors = monitor(page)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Find your fit.')
+  const initial = await page.getByRole('img', { name: /Match score/ }).getAttribute('aria-label')
+  await page.getByRole('combobox', { name: 'Demo job' }).selectOption({ label: 'Data Engineer' })
+  await expect(page.getByRole('img', { name: /Match score/ })).not.toHaveAttribute(
+    'aria-label',
+    initial!,
+  )
+  await page.getByRole('button', { name: 'Try live demo' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Source texts' }).click()
+  await expect(dialog).toContainText('Data Engineer')
+  await expect(dialog).toContainText('Maya Chen')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await page.getByText('What does my match score mean?').click()
+  await expect(page.getByText(/Employers use different/)).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main' }).getByText('Methodology').click()
+  await page.getByLabel('Benchmark metric').selectOption('median_ms')
+  await expect(page.getByText('Warm latency', { exact: true }).last()).toBeVisible()
+  await page.getByText('Full results and test conditions').click()
+  await expect(page.getByRole('table')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('account, upload, evidence, ranking, history, PDF, settings and protected routes', async ({
+  page,
+}) => {
+  const errors = monitor(page)
+  const email = randomUUID() + '@example.com'
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await register(page, email)
+  await logout(page)
+  await login(page, email)
+  await page.getByRole('link', { name: 'New analysis' }).click()
+  await page.locator('input[type=file]').setInputFiles(sample('resume'))
+  await expect(page.getByLabel('Review extracted text')).toHaveValue(/Maya Chen/)
+  await page.getByLabel('Role (optional)').fill('Frontend Engineer')
+  await page.getByLabel('Company (optional)').fill('Example Studio')
+  await page
+    .getByLabel('Job description', { exact: true })
+    .fill(await readFile(sample('frontend'), 'utf8'))
+  await page.getByRole('button', { name: 'Analyze match' }).click()
+  await expect(page.getByRole('heading', { name: 'Strong alignment' })).toBeVisible()
+  await expect(page.getByText('11 of 13')).toBeVisible()
+  const resultUrl = page.url()
+  await page.getByRole('button', { name: 'React', exact: true }).click()
+  await expect(page.getByText(/Built responsive dashboards/)).toBeVisible()
+  await page.getByRole('button', { name: 'Weights' }).click()
+  await page.getByText('How was this score calculated?').click()
+  await expect(page.getByText('Required skills', { exact: true }).last()).toBeVisible()
+  await page.getByRole('link', { name: 'Explore gaps' }).click()
+  await page.getByLabel('Filter by status').selectOption('missing')
+  await page.getByLabel('Find a skill').fill('GraphQL')
+  await page.locator('summary').filter({ hasText: 'GraphQL' }).first().click()
+  await expect(page.getByText('Practice idea')).toBeVisible()
+  await page.getByRole('link', { name: 'Full report' }).click()
+  await page.locator('main').getByRole('link', { name: 'Compare jobs' }).click()
+  await expect(page.getByLabel('Resume text', { exact: true })).toHaveValue(/Maya Chen/)
+  await expect(page.getByLabel('Job description 1')).toHaveValue(/Frontend Engineer/)
+  await page.getByRole('button', { name: 'Add job' }).click()
+  await page.getByLabel('Remove job 3').click()
+  await page.getByLabel('Role (optional)').nth(1).fill('Data Engineer')
+  await page.getByLabel('Company (optional)').nth(1).fill('Test Analytics')
+  await page.getByLabel('Job description 2').fill(await readFile(sample('data'), 'utf8'))
+  await page.getByRole('button', { name: 'Rank jobs' }).click()
+  await expect(page.getByRole('heading', { name: 'Job ranking' })).toBeVisible()
+  await expect(page.locator('tbody tr').first()).toContainText('Frontend Engineer')
+  await page.getByRole('button', { name: 'Match', exact: true }).click()
+  await expect(page.locator('tbody tr').first()).toContainText('Data Engineer')
+  await page.getByRole('button', { name: /2\. Data Engineer/ }).click()
+  await expect(page.getByText('Spark', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(page.locator('.trend-chart svg').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Matched', exact: true }).click()
+  await page.getByRole('link', { name: 'View history' }).click()
+  await page.getByLabel('Search by role or company').fill('Test Analytics')
+  await expect(page.locator('.entries>li')).toHaveCount(1)
+  await page.getByRole('link', { name: /Data Engineer/ }).click()
+  const downloadEvent = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export PDF' }).click()
+  const pdf = await downloadEvent
+  expect(pdf.suggestedFilename()).toMatch(/^skillmatch-.*\.pdf$/)
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-')
+  await page.getByRole('link', { name: 'History', exact: true }).click()
+  await page.getByRole('button', { name: 'Delete Data Engineer' }).click()
+  await page.getByRole('button', { name: 'Delete permanently' }).click()
+  await expect(page.locator('.entries>li')).toHaveCount(2)
+  await page.goto(resultUrl)
+  await expect(page.getByRole('heading', { name: 'Frontend Engineer' })).toBeVisible()
+  await page.getByRole('link', { name: 'Compare models' }).click()
+  await expect(page.getByRole('heading', { name: 'Controlled benchmark' })).toBeVisible()
+  await page.getByRole('link', { name: 'Settings', exact: true }).click()
+  await page.getByLabel('Full name').fill('Maya Clark')
+  await page.getByLabel('Save short text excerpts').uncheck()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Profile and privacy preferences saved.')).toBeVisible()
+  const newPassword = password + ' changed'
+  await page.getByLabel('Current password', { exact: true }).fill(password)
+  await page.getByLabel('New password', { exact: true }).fill(newPassword)
+  await page.getByLabel('Confirm new password', { exact: true }).fill(newPassword)
+  await page.getByRole('button', { name: 'Update password' }).click()
+  await expect(page.getByText(/Password updated/)).toBeVisible()
+  await page.getByRole('button', { name: 'Delete all analyses' }).click()
+  await page.getByRole('button', { name: 'Delete permanently' }).click()
+  await expect(page.getByText('Your saved history is empty.')).toBeVisible()
+  await logout(page)
+  await page.goto('/history')
+  await expect(page).toHaveURL(/\/login$/)
+  await login(page, email, newPassword)
+  await expect(page.getByRole('heading', { name: 'No saved reports' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('mobile keyboard controls, pasted text, reset, persisted theme and profile', async ({ page }) => {
+  const errors = monitor(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await register(page, randomUUID() + '@example.com')
+  await page.getByRole('button', { name: 'Open navigation' }).click()
+  await page.getByRole('dialog').getByText('New analysis').click()
+  await page.getByRole('button', { name: 'Paste text' }).click()
+  await page.getByLabel('Resume text', { exact: true }).fill('Short')
+  await page.getByRole('button', { name: 'Analyze match' }).click()
+  await expect(page.getByText('Add at least 20 characters of resume text.')).toBeVisible()
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await page.getByRole('button', { name: 'Use a sample' }).click()
+  await page.getByRole('button', { name: 'Analyze match' }).click()
+  await expect(page.getByText('11 of 13')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: 'Profile menu' }).click()
+  await page.getByRole('menuitem', { name: 'Profile & settings' }).click()
+  await expect(page.getByLabel('Full name')).toHaveValue('Maya Chen')
+  expect(errors).toEqual([])
+})

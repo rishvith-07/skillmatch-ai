@@ -1,0 +1,164 @@
+.add-job {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background: var(--paper);
+  border-radius: 14px;
+  border: 1.5px dashed var(--line);
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--accent);
+}
+.add-job span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.add-job:hover {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.best-match {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(115deg, var(--paper), var(--soft));
+}
+.best-match > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.best-match h2 {
+  font-size: 23px;
+  margin: 4px 0;
+}
+.best-match p {
+  font-size: 14px;
+  max-width: 650px;
+}
+.best-match > strong {
+  color: var(--accent);
+  font-weight: 630;
+  font-size: 38px;
+  letter-spacing: -0.05em;
+}
+.rank-bars {
+  display: grid;
+  gap: 6px;
+  margin-top: 15px;
+}
+.rank-bars button {
+  padding: 12px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  min-width: 0;
+}
+.rank-bars .meter span {
+  overflow-wrap: anywhere;
+}
+.rank-bars button[aria-pressed='true'],
+.rank-bars button:hover {
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--chart) 20%, transparent);
+}
+.rank-bars button[aria-pressed='true'] .meter-track {
+  background: var(--paper);
+}
+.ranked-gaps .link {
+  margin-top: 24px;
+}
+.ranking-table table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.ranking-table th {
+  color: var(--muted);
+  background: var(--tint);
+  font-weight: 530;
+}
+.ranking-table th:first-child {
+  width: 45%;
+}
+.ranking-table td,
+.ranking-table th {
+  padding: 13px 10px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+.ranking-table td:first-child,
+.ranking-table th:first-child {
+  padding-left: var(--gap);
+  text-align: left;
+}
+.ranking-table button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ranking-table td a {
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+.ranking-table td a span {
+  display: block;
+  font-size: 13px;
+  font-weight: 430;
+  color: var(--muted);
+}
+.ranking-table td a:hover,
+.ranking-table button:hover {
+  color: var(--accent);
+}
+@media (max-width: 890px) {
+  .compare-editors,
+  .ranking-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .best-match {
+    position: relative;
+    align-items: flex-start;
+    gap: 11px;
+  }
+  .best-match .icon-tile {
+    display: none;
+  }
+  .best-match > strong {
+    position: absolute;
+    top: 13px;
+    right: 17px;
+    font-size: 19px;
+  }
+  .best-match h2 {
+    font-size: 20px;
+    margin-top: 13px;
+  }
+  .ranking-table table {
+    font-size: 12px;
+  }
+  .ranking-table td,
+  .ranking-table th {
+    padding: 10px 4px;
+  }
+  .ranking-table th:first-child {
+    width: 31%;
+  }
+  .ranking-table th:nth-child(3) {
+    width: 26%;
+  }
+  .ranking-table td:first-child,
+  .ranking-table th:first-child {
+    padding-left: 10px;
+  }
+  .ranking-table button {
+    gap: 2px;
+  }
+  .ranking-table td a span {
+    font-size: 11px;
+  }
+}

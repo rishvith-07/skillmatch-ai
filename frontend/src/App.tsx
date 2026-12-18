@@ -1,12 +1,22 @@
-import { Component, Suspense, useEffect, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Loader, NotFound } from './components/Common'
 import Landing from './pages/Landing'
-import Auth from './pages/Auth'
 import Methodology from './pages/Methodology'
 import './styles/common.css'
 import './styles/public.css'
+
+const Auth = lazy(() => import('./pages/Auth'))
+const Workspace = lazy(() => import('./layouts/Workspace'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const History = lazy(() => import('./pages/History'))
+const Analyze = lazy(() => import('./pages/Analyze'))
+const Results = lazy(() => import('./pages/Results'))
+const Skills = lazy(() => import('./pages/Skills'))
+const Models = lazy(() => import('./pages/Models'))
+const Compare = lazy(() => import('./pages/Compare'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -47,11 +57,9 @@ function NavigationEvents() {
     document.title = label + ' · SkillMatch AI'
     if (hash)
       requestAnimationFrame(() =>
-        document
-          .getElementById(hash.slice(1))
-          ?.scrollIntoView({
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-          }),
+        document.getElementById(hash.slice(1))?.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        }),
       )
     else window.scrollTo(0, 0)
   }, [pathname, hash])
@@ -67,6 +75,16 @@ export default function App() {
           <Route path="/methodology" element={<Methodology />} />
           <Route path="/login" element={<Auth key="login" />} />
           <Route path="/register" element={<Auth key="register" signup />} />
+          <Route element={<Workspace />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/analyze" element={<Analyze />} />
+            <Route path="/results/:id" element={<Results />} />
+            <Route path="/skills" element={<Skills />} />
+            <Route path="/models" element={<Models />} />
+            <Route path="/compare" element={<Compare />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

@@ -1,0 +1,62 @@
+.settings .row svg {
+  width: 19px;
+  height: 19px;
+  color: var(--accent);
+}
+.settings .between {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+}
+.settings-form .btn {
+  margin-top: auto;
+}
+.privacy-control {
+  padding-top: 19px;
+  border-top: 1px solid var(--border);
+}
+.privacy-control h2 {
+  font-size: 17px;
+}
+.privacy-control label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 540;
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+.privacy-control input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+.privacy-control p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.settings .delete-all,
+.settings > section:last-child .row svg {
+  color: var(--bad);
+}
+.settings .delete-all:hover {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.success-message {
+  font-size: 14px;
+  color: var(--good);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.settings section .success-message {
+  margin-top: 10px;
+}
