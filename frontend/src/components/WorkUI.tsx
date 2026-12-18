@@ -1,5 +1,5 @@
 import { BookmarkButton } from './AccountControls'
-import { useGuestRoute } from '../services/guest'
+import { useGuestRoute, useGuest } from '../services/guest'
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ChevronRight, FileSearch, LoaderCircle, Plus, Trash2 } from 'lucide-react'
@@ -126,6 +126,34 @@ export function ConfirmDelete({
   )
 }
 export function AnalysisPicker({ children }: { children: (item: Saved) => ReactNode }) {
+  const guest = useGuestRoute()
+  const memory = useGuest()
+  const [params] = useSearchParams()
+  if (guest) {
+    const report = memory.reports.find((s) => s.analysis.id === params.get('id'))
+    if (!report)
+      return (
+        <Empty
+          icon={FileSearch}
+          title="Guest report unavailable"
+          to="/guest/analyze"
+          action="Start an analysis"
+        >
+          Start a new analysis to compare its scores.
+        </Empty>
+      )
+    return (
+      <div className="stack">
+        <Link to={'/guest/results/' + report.analysis.id} className="link">
+          Full report <ArrowRight size={15} />
+        </Link>
+        {children(report.analysis)}
+      </div>
+    )
+  }
+  return <AccountPicker>{children}</AccountPicker>
+}
+function AccountPicker({ children }: { children: (item: Saved) => ReactNode }) {
   const recent = useRecent()
   const [params, setParams] = useSearchParams()
   const items = recent.data?.items ?? []

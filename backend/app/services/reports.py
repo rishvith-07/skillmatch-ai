@@ -26,13 +26,13 @@ FONTS = Path(reportlab.__file__).parent / "fonts"
 for key, file in (("Vera", "Vera.ttf"), ("VeraBold", "VeraBd.ttf")):
     pdfmetrics.registerFont(TTFont(key, str(FONTS / file)))
 
-INK = "#151931"
-MUTED = "#525B72"
-VIOLET = "#593ADD"
-PAPER = "#F5F4FD"
+INK = "#10203D"
+MUTED = "#465B79"
+BLUE = "#244BD1"
+PAPER = "#EEF4FF"
 GREEN = "#05745D"
 AMBER = "#985212"
-LINE = colors.HexColor("#DFE2ED")
+LINE = colors.HexColor("#DAE4F4")
 WIDTH = A4[0] - 84
 
 
@@ -57,20 +57,25 @@ def brand_mark(canvas, x, y):
     canvas.translate(x, y)
     canvas.scale(0.62, -0.62)
     ribbon = canvas.beginPath()
-    ribbon.moveTo(4, 14.2)
-    ribbon.lineTo(17.5, 4)
-    ribbon.curveTo(19, 2.9, 21, 2.9, 22.6, 4)
-    ribbon.lineTo(36.1, 14.2)
-    ribbon.curveTo(37.2, 15, 37.2, 16.6, 36.1, 17.4)
-    for point in [(20, 29.5), (12.5, 23.8), (23, 15.9), (20, 13.7), (9.5, 21.7), (4, 17.4)]:
+    ribbon.moveTo(1.8, 16.4)
+    ribbon.lineTo(13.3, 4.9)
+    ribbon.curveTo(14, 4.2, 15, 3.73, 16.13, 3.73)
+    for point in [
+        (30.83, 3.73),
+        (22.63, 11.93),
+        (17.04, 11.93),
+        (12.47, 16.49),
+        (17.17, 21.19),
+        (11.34, 27.01),
+        (1.8, 17.47),
+    ]:
         ribbon.lineTo(*point)
-    ribbon.curveTo(2.9, 16.6, 2.9, 15, 4, 14.2)
     ribbon.close()
-    canvas.setFillColor(colors.HexColor("#8866FF"))
+    canvas.setFillColor(colors.HexColor("#3180F9"))
     canvas.drawPath(ribbon, stroke=0, fill=1)
     canvas.translate(40, 40)
     canvas.rotate(180)
-    canvas.setFillColor(colors.HexColor(VIOLET))
+    canvas.setFillColor(colors.HexColor(BLUE))
     canvas.drawPath(ribbon, stroke=0, fill=1)
     canvas.restoreState()
 
@@ -154,14 +159,14 @@ def render_pdf(result: Saved) -> bytes:
         [
             [
                 [
-                    paragraph("ESTIMATED MATCH", 8, bold=True, color="#DFD9FF"),
+                    paragraph("ESTIMATED MATCH", 8, bold=True, color="#DBEAFF"),
                     Spacer(1, 3),
                     paragraph(f"{result.score:g}%", 26, bold=True, color="#FFFFFF"),
                 ],
                 [
                     paragraph(result.interpretation, 14, bold=True, color="#FFFFFF"),
                     Spacer(1, 5),
-                    paragraph(counts, 9, color="#EDEAFF"),
+                    paragraph(counts, 9, color="#E2EEFF"),
                 ],
             ]
         ],
@@ -171,7 +176,7 @@ def render_pdf(result: Saved) -> bytes:
     intro.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(VIOLET)),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(BLUE)),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 18),
                 ("TOPPADDING", (0, 0), (-1, -1), 14),
@@ -198,7 +203,7 @@ def render_pdf(result: Saved) -> bytes:
                 paragraph(label, 9, bold=True),
                 paragraph("N/A" if component.score is None else f"{component.score:.1f}%"),
                 paragraph(f"{component.weight:.1%}"),
-                paragraph(f"{component.points:.2f} pts", color=VIOLET, bold=True),
+                paragraph(f"{component.points:.2f} pts", color=BLUE, bold=True),
             ]
         )
     story.extend(
@@ -217,7 +222,7 @@ def render_pdf(result: Saved) -> bytes:
             [
                 Spacer(1, 5),
                 paragraph(
-                    f"Text encoder   /   {result.semantic_model}", 8.5, bold=True, color=VIOLET
+                    f"Text encoder   /   {result.semantic_model}", 8.5, bold=True, color=BLUE
                 ),
             ]
         )
@@ -275,7 +280,7 @@ def render_pdf(result: Saved) -> bytes:
     for index, advice in enumerate(result.recommendations, 1):
         block = [
             Spacer(1, 9),
-            paragraph(f"{index:02}   /   {advice.priority.upper()}", 8, bold=True, color=VIOLET),
+            paragraph(f"{index:02}   /   {advice.priority.upper()}", 8, bold=True, color=BLUE),
             Spacer(1, 5),
             paragraph(advice.title, 12, bold=True),
             Spacer(1, 5),
@@ -286,7 +291,7 @@ def render_pdf(result: Saved) -> bytes:
                 [
                     [
                         [
-                            paragraph("Practice project", 9, bold=True, color=VIOLET),
+                            paragraph("Practice project", 9, bold=True, color=BLUE),
                             Spacer(1, 3),
                             paragraph(advice.project, 9.5),
                         ]
@@ -296,7 +301,7 @@ def render_pdf(result: Saved) -> bytes:
                 hAlign="LEFT",
                 style=[
                     ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(PAPER)),
-                    ("LINEBEFORE", (0, 0), (0, -1), 2, colors.HexColor(VIOLET)),
+                    ("LINEBEFORE", (0, 0), (0, -1), 2, colors.HexColor(BLUE)),
                     ("LEFTPADDING", (0, 0), (-1, -1), 12),
                     ("RIGHTPADDING", (0, 0), (-1, -1), 12),
                     ("TOPPADDING", (0, 0), (-1, -1), 7),

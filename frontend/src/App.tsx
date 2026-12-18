@@ -106,6 +106,7 @@ export default function App() {
             <Route path="results/:id" element={<Results />} />
             <Route path="compare" element={<Compare />} />
             <Route path="skills" element={<Skills />} />
+            <Route path="models" element={<Models />} />
           </Route>
           <Route element={<Workspace />}>
             <Route path="/dashboard" element={<Dashboard />} />

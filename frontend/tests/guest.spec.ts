@@ -80,3 +80,23 @@ test('guest comparison caps at three and opens the selected report', async ({ pa
   await page.getByRole('button', { name: 'Clear session' }).click()
   await expect(page.getByText('Guest result unavailable')).toBeVisible()
 })
+
+test('guest evidence, model comparison and checklist never create account records', async ({ page }) => {
+  await analyze(page)
+  await page.getByRole('button', { name: 'Inspect GraphQL gap' }).click()
+  await expect(page.locator('.skill-overview .evidence')).toContainText('GraphQL')
+  await page.getByRole('checkbox', { name: 'Practice GraphQL' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Practice GraphQL' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await page.getByRole('link', { name: 'Compare models' }).click()
+  await expect(page.locator('.personal-scores')).toContainText('MiniLM')
+  await page.getByRole('link', { name: 'Full report' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Practice GraphQL' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  )
+  expect((await page.request.get('/api/roadmap')).status()).toBe(401)
+  expect((await page.request.get('/api/analyses')).status()).toBe(401)
+})

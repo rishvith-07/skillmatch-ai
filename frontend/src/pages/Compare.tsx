@@ -1,3 +1,4 @@
+import { BookmarkButton } from '../components/AccountControls'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -44,6 +45,9 @@ function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; c
   }
   const ordered = [...items].sort(
     (a, b) => (asc ? 1 : -1) * (sort === 'role' ? a.role.localeCompare(b.role) : number(a) - number(b)),
+  )
+  const common = best.skills.filter(
+    (s) => !s.matched && items.every((item) => item.skills.some((t) => !t.matched && s.name === t.name)),
   )
   const tied = best.score === items[1].score
   return (
@@ -95,6 +99,39 @@ function Ranking({ items, edit, canEdit }: { items: Saved[]; edit: () => void; c
             for each job.
           </div>
         )}
+        <section className="shortlist">
+          {items.map((row, i) => (
+            <article key={row.id} className={'panel ' + (row.id === active.id ? 'current' : '')}>
+              <div className="between">
+                <span className="rank-order">Rank {i + 1}</span>
+                {!guest && <BookmarkButton compact item={row} />}
+              </div>
+              <button
+                type="button"
+                aria-pressed={row.id === active.id}
+                aria-label={'Inspect rank ' + (i + 1) + ' ' + row.role}
+                onClick={() => select(i)}
+              >
+                <span>{row.role}</span>
+                <small>{row.company || 'Company unspecified'}</small>
+                <strong>{percent(row.score, 1)}</strong>
+                <span>
+                  {percent(required(row), 1)} required · {gaps(row)} gaps
+                </span>
+              </button>
+            </article>
+          ))}
+        </section>
+        <section className="panel common-gaps">
+          <h2>Gaps across all roles</h2>
+          <div className="tag-list">
+            {common.length ? (
+              common.map((skill) => <Tag name={skill.name} matched={false} key={skill.name} />)
+            ) : (
+              <p>No single skill is missing across every role.</p>
+            )}
+          </div>
+        </section>
         <div className="content-grid ranking-grid">
           <section className="panel padded">
             <h2>Compatibility by role</h2>

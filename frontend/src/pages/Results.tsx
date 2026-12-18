@@ -1,3 +1,5 @@
+import { BookmarkButton } from '../components/AccountControls'
+import { LearningPlan } from '../components/LearningPlan'
 import { ArrowLeftRight, ArrowRight, CircleAlert, Info } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, ExportButton, Loader } from '../components/Common'
@@ -42,6 +44,7 @@ export default function Results() {
           .filter(Boolean)
           .join('  ·  ')}
       >
+        {!guest && <BookmarkButton item={item} />}
         <ExportButton id={item.id} snapshot={snapshot} />
         {guest ? (
           <Link
@@ -69,12 +72,13 @@ export default function Results() {
             <Info size={15} />
             Estimated compatibility only. Employer ATS scores and hiring outcomes may differ.
           </p>
-          <Link className="link" to={guest ? '/methodology#models' : '/models?id=' + item.id}>
+          <Link className="link" to={base + '/models?id=' + item.id}>
             Compare models <ArrowRight size={15} />
           </Link>
         </div>
-        <div className="analysis-columns">
-          <SkillOverview item={item} />
+        <SkillOverview item={item} />
+        <div className="analysis-columns next-projects">
+          <LearningPlan item={item} />
           <Recommendations item={item} />
         </div>
         <Calculation item={item} />

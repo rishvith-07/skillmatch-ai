@@ -162,3 +162,147 @@
     font-size: 11px;
   }
 }
+
+.shortlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 14px;
+}
+.shortlist article {
+  padding: 12px 18px 18px;
+  border-top: 3px solid var(--line);
+  min-width: 0;
+}
+.shortlist article.current {
+  border-top-color: var(--chart);
+  background: linear-gradient(140deg, var(--soft), var(--paper) 70%);
+}
+.shortlist .between {
+  min-height: 35px;
+}
+.rank-order {
+  font-size: 11px;
+  font-weight: 620;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.current .rank-order {
+  color: var(--accent);
+}
+.shortlist button:not(.icon-btn) {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  gap: 3px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.023em;
+}
+.shortlist button:not(.icon-btn):hover > span:first-child {
+  color: var(--accent);
+}
+.shortlist button small,
+.shortlist button span:last-child {
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+.shortlist button strong {
+  font-size: 30px;
+  font-weight: 620;
+  letter-spacing: -0.044em;
+  margin-top: 8px;
+}
+.common-gaps {
+  padding: 18px var(--gap);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.common-gaps p {
+  font-size: 14px;
+}
+.common-gaps h2,
+.work-content .common-gaps h2 {
+  font-size: 16px;
+}
+.ranking-table {
+  min-width: 0;
+  overflow-x: auto;
+}
+.rank-bars .meter-track {
+  height: 9px;
+}
+.ranking-grid .panel {
+  align-self: start;
+}
+@media (max-width: 550px) {
+  .shortlist {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .shortlist article {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    padding: 12px;
+    border-top: var(--border-thin);
+    border-left: 3px solid var(--line);
+  }
+  .shortlist article.current {
+    border-top: var(--border-thin);
+    border-left-color: var(--chart);
+  }
+  .shortlist .between {
+    gap: 2px;
+    flex-direction: column;
+    justify-content: center;
+    flex: none;
+  }
+  .shortlist button:not(.icon-btn) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1px 6px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .shortlist button strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 21px;
+    margin: 0;
+  }
+  .shortlist button span:last-child {
+    grid-column: 1/-1;
+  }
+  .best-match .micro-label {
+    display: block;
+    max-width: 60%;
+    font-size: 10px;
+  }
+  .best-match p {
+    font-size: 14px;
+  }
+  .ranking-table th,
+  .ranking-table td {
+    padding-block: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .ranking-table table {
+    font-size: 11px;
+  }
+  .ranking-table th button {
+    font-size: 11px;
+  }
+  .ranking-table th:first-child {
+    width: 27%;
+  }
+  .ranking-table .score-badge {
+    min-width: 40px;
+    font-size: 11px;
+  }
+}

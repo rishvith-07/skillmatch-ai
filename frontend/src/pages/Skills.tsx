@@ -1,3 +1,4 @@
+import { LearningPlan } from '../components/LearningPlan'
 import { useDesk } from '../services/guest'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
@@ -93,7 +94,10 @@ function SkillGroups({ item }: { item: Saved }) {
           )
         })}
       </section>
-      <Recommendations item={item} />
+      <div className="stack">
+        <LearningPlan item={item} />
+        <Recommendations item={item} />
+      </div>
     </div>
   )
 }

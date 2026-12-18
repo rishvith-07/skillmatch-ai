@@ -53,3 +53,35 @@ test('ten job editor slots and sample skill extraction', async ({ page }) => {
   await page.getByRole('button', { name: 'Remove job 10' }).click()
   await expect(page.getByRole('button', { name: 'Add job' })).toBeEnabled()
 })
+
+test('bookmarks and user-reported practice survive a reload and can be removed', async ({ page }) => {
+  await open(page)
+  await page.getByRole('link', { name: 'Use sample resume' }).click()
+  await page.getByRole('button', { name: 'Analyze match' }).click()
+  await page.getByRole('button', { name: /^Add to favorites/ }).click()
+  await expect(page.getByRole('button', { name: /^Remove from favorites/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: 'Points', exact: true }).click()
+  await expect(page.locator('.signal-table')).toContainText('pts')
+  await page.getByRole('button', { name: 'Inspect GraphQL gap' }).click()
+  await expect(page.locator('.evidence')).toContainText('Job description')
+  await page.getByRole('button', { name: 'Save all steps' }).click()
+  await page.getByRole('checkbox', { name: 'Practice GraphQL' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Practice GraphQL' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await page.getByRole('link', { name: 'Open roadmap' }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '1 of 2 projects completed' })).toBeVisible()
+  await page.getByRole('button', { name: 'Remove Cypress from roadmap' }).click()
+  await expect(page.getByRole('heading', { name: '1 of 1 projects completed' })).toBeVisible()
+  await page.getByRole('link', { name: 'Favorites', exact: true }).click()
+  await expect(page.locator('.entries li')).toHaveCount(1)
+  await page.getByRole('button', { name: /Remove from favorites/ }).click()
+  await expect(page.getByText('Your shortlist is empty')).toBeVisible()
+  await page.getByRole('link', { name: 'History', exact: true }).click()
+  await expect(page.locator('.entries li')).toHaveCount(1)
+})

@@ -1,0 +1,138 @@
+.learning-plan {
+  padding: var(--gap);
+}
+.plan-title,
+.plan-progress,
+.learning-plan li,
+.learning-plan summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.plan-title,
+.plan-progress {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.plan-title > div {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.plan-title h2 {
+  margin: 8px 0;
+}
+.plan-title p,
+.learning-plan details p {
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 720px;
+}
+.plan-progress {
+  margin-top: 18px;
+  background: var(--tint);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 4px 16px;
+}
+.plan-progress span:first-child {
+  font-weight: 600;
+  color: var(--body);
+}
+.learning-plan li {
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: var(--border-thin);
+}
+.learning-plan li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.learning-plan details {
+  flex: 1;
+  min-width: 0;
+}
+.learning-plan summary {
+  min-height: 40px;
+  list-style: none;
+  font-size: 15px;
+}
+.learning-plan summary strong {
+  flex: 1;
+  letter-spacing: -0.018em;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.learning-plan details[open] summary svg {
+  transform: rotate(180deg);
+}
+.learning-plan summary::-webkit-details-marker {
+  display: none;
+}
+.learning-plan details p {
+  margin: 0 0 8px;
+}
+.step-priority {
+  font-weight: 550;
+  font-size: 12px;
+  padding: 3px 8px;
+  color: var(--muted);
+  background: var(--tint);
+  border-radius: 6px;
+}
+.step-priority.required {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+.step-done {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.step-done span {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 610;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+.step-done:hover span {
+  border-color: var(--accent);
+}
+.step-done[aria-checked='true'] span,
+.learning-plan .icon-btn[aria-pressed='true'] {
+  background: var(--good-bg);
+  color: var(--good);
+  border-color: transparent;
+}
+@media (max-width: 520px) {
+  .learning-plan li {
+    gap: 3px;
+  }
+  .learning-plan summary {
+    gap: 6px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .step-priority {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  .learning-plan .icon-btn {
+    width: 34px;
+    min-width: 34px;
+  }
+  .step-done {
+    width: 34px;
+  }
+  .learning-plan summary strong {
+    min-width: 64px;
+  }
+}
