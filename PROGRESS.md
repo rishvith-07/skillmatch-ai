@@ -1,12 +1,12 @@
 # SkillMatch AI · Build status
 
-**Now** · 03 — Build account sessions and database. Original MIT license preserved.
-**Verified** · 5 API/config tests, 1 UI test, lint and production frontend build. MiniLM files verified. Docker CLI unavailable.
-**Next** · Verify account flows and session expiry.
+**Now** · 04 — Implement document extraction and skill evidence.
+**Verified** · 10 backend tests, 1 UI test and first production build. Auth covers signed revocable sessions, expiry and account updates. Docker CLI unavailable.
+**Next** · Check parser formats, skill boundaries and preference cues.
 
 - [x] 01 Environment and dependencies
 - [x] 02 Architecture and design system
-- [ ] 03 Authentication and database
+- [x] 03 Authentication and database
 - [ ] 04 Parsing and skill taxonomy
 - [ ] 05 Keyword, TF-IDF and semantics
 - [ ] 06 Hybrid, explanations and benchmarks

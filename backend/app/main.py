@@ -1,5 +1,6 @@
 """HTTP boundary. Matching and document processing live outside the web layer."""
 
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, Request
@@ -7,9 +8,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
+from app.api import accounts
 from app.core.config import Settings
+from app.core.database import build_engine
+from app.models import Base
 
 
 class Health(BaseModel):
@@ -23,7 +28,19 @@ def error(status: int, message: str, headers: dict | None = None):
 
 def create_app(config: Settings | None = None) -> FastAPI:
     settings = config or Settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        engine = build_engine(settings.database_url)
+        try:
+            Base.metadata.create_all(engine)
+            app.state.sessions = sessionmaker(engine, expire_on_commit=False)
+            yield
+        finally:
+            engine.dispose()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="SkillMatch AI",
         version="1.0.0",
         docs_url=None if settings.production else "/api/docs",
@@ -31,6 +48,7 @@ def create_app(config: Settings | None = None) -> FastAPI:
         openapi_url=None if settings.production else "/api/openapi.json",
     )
     app.state.settings = settings
+    app.include_router(accounts.router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,
