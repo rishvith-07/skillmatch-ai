@@ -1,0 +1,4 @@
+Data Engineer
+Develop batch data pipelines for analytics and optimize database queries.
+Requirements: Python, SQL, PostgreSQL, Spark, Airflow and data modeling.
+Nice to have: AWS, Docker and Kafka.

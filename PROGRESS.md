@@ -1,13 +1,13 @@
 # SkillMatch AI · Build status
 
-**Now** · 04 — Implement document extraction and skill evidence.
-**Verified** · 10 backend tests, 1 UI test and first production build. Auth covers signed revocable sessions, expiry and account updates. Docker CLI unavailable.
-**Next** · Check parser formats, skill boundaries and preference cues.
+**Now** · 05 — Establish independent keyword, TF-IDF and MiniLM signals.
+**Verified** · 30 backend and 1 UI tests passed. Includes PDF, DOCX, TXT, OCR guidance, aliases, priorities and section evidence. Docker CLI unavailable.
+**Next** · Test similarity, chunk handling and degraded operation.
 
 - [x] 01 Environment and dependencies
 - [x] 02 Architecture and design system
 - [x] 03 Authentication and database
-- [ ] 04 Parsing and skill taxonomy
+- [x] 04 Parsing and skill taxonomy
 - [ ] 05 Keyword, TF-IDF and semantics
 - [ ] 06 Hybrid, explanations and benchmarks
 - [ ] 07 APIs and PDF reports

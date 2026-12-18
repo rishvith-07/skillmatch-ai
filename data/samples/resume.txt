@@ -1,0 +1,17 @@
+Maya Chen
+Frontend Engineer
+
+Summary
+Frontend engineer focused on accessible web applications and reusable design systems.
+
+Experience
+Built responsive dashboards with React, TypeScript and Tailwind CSS.
+Connected forms to REST APIs and worked with designers in Figma.
+Reviewed pull requests in Git and wrote component tests with Jest.
+
+Projects
+Shipped an accessible analytics dashboard using Next.js and PostgreSQL.
+Improved keyboard navigation and documented components in Storybook.
+
+Skills
+JavaScript, HTML, CSS, React, TypeScript, Git, Jest, Next.js, accessibility

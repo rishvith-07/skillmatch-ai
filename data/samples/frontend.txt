@@ -1,0 +1,4 @@
+Frontend Engineer
+Build responsive, accessible web applications and reusable UI components.
+Required skills: React, TypeScript, HTML, CSS, REST APIs, Git, accessibility and Jest.
+Preferred skills: Next.js, Figma, Tailwind CSS, GraphQL and Cypress.

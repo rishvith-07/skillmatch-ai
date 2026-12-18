@@ -1,0 +1,219 @@
+name	category	aliases
+Python	Languages	python3|python 3
+Java	Languages	java se|java ee
+JavaScript	Languages	javascript es6|js|ecmascript|es6
+TypeScript	Languages	ts
+C	Languages	-
+C++	Languages	cpp|c plus plus
+C#	Languages	c sharp|csharp
+Go	Languages	golang
+Rust	Languages	-
+Ruby	Languages	-
+PHP	Languages	-
+Kotlin	Languages	-
+Scala	Languages	-
+Swift	Languages	-
+Dart	Languages	-
+R	Languages	-
+MATLAB	Languages	-
+Julia	Languages	-
+Bash	Languages	bash scripting
+PowerShell	Languages	-
+Perl	Languages	-
+Lua	Languages	-
+Groovy	Languages	-
+Shell scripting	Languages	shell scripts|shell script
+Objective-C	Languages	-
+Elixir	Languages	-
+Haskell	Languages	-
+Visual Basic	Languages	vb.net|vba
+Solidity	Languages	-
+HTML	Frontend	html5
+CSS	Frontend	css3
+React	Frontend	reactjs|react.js|react js
+Vue.js	Frontend	vue|vuejs|vue js
+Angular	Frontend	angularjs|angular.js
+Svelte	Frontend	sveltekit
+Next.js	Frontend	nextjs|next js
+Nuxt	Frontend	nuxt.js|nuxtjs
+Redux	Frontend	redux toolkit
+Tailwind CSS	Frontend	tailwindcss|tailwind
+Sass	Frontend	scss
+Bootstrap	Frontend	-
+jQuery	Frontend	-
+Webpack	Frontend	-
+Vite	Frontend	-
+Responsive design	Frontend	responsive web design
+Accessibility	Frontend	wcag|a11y|web accessibility
+Figma	Frontend	-
+UI design	Frontend	user interface design
+UX design	Frontend	user experience design
+Design systems	Frontend	design system
+D3.js	Frontend	d3js
+Storybook	Frontend	-
+WebSockets	Frontend	websocket
+Node.js	Backend	nodejs|node js
+Express.js	Backend	expressjs|express js
+NestJS	Backend	nest.js|nest js
+Django	Backend	django rest framework|drf
+Flask	Backend	-
+FastAPI	Backend	fast api
+Spring Boot	Backend	springboot
+Spring Framework	Backend	spring mvc
+.NET	Backend	dotnet|.net core|.net framework|asp.net|asp.net core
+Ruby on Rails	Backend	rails
+Laravel	Backend	-
+GraphQL	Backend	-
+REST APIs	Backend	rest api|restful api|restful apis|rest services|restful|restful services|restful web services
+gRPC	Backend	-
+Microservices	Backend	microservice architecture|microservice
+OAuth	Backend	oauth2|oauth 2.0
+JWT	Backend	json web tokens
+OpenAPI	Backend	swagger
+Hibernate	Backend	-
+SQLAlchemy	Backend	-
+Prisma	Backend	-
+React Native	Mobile	-
+Flutter	Mobile	-
+Android	Mobile	android sdk
+iOS	Mobile	ios sdk
+Jetpack Compose	Mobile	-
+SwiftUI	Mobile	-
+SQL	Data	structured query language
+PostgreSQL	Data	postgres|postgre sql
+MySQL	Data	-
+SQL Server	Data	mssql|ms sql server|microsoft sql server
+SQLite	Data	sqlite3
+MongoDB	Data	mongo
+Redis	Data	-
+MariaDB	Data	-
+Oracle Database	Data	oracle db
+DynamoDB	Data	amazon dynamodb
+Cassandra	Data	apache cassandra
+NoSQL	Data	-
+Neo4j	Data	-
+Elasticsearch	Data	elastic search
+Firebase	Data	-
+Supabase	Data	-
+Snowflake	Data	-
+BigQuery	Data	big query|google bigquery
+Redshift	Data	amazon redshift
+Databricks	Data	-
+Spark	Data	apache spark|pyspark
+Kafka	Data	apache kafka
+Hadoop	Data	apache hadoop
+Airflow	Data	apache airflow
+dbt	Data	data build tool
+ETL	Data	extract transform load|etl pipelines
+Data modeling	Data	data modelling
+Data warehousing	Data	data warehouse|data warehouses
+Data pipelines	Data	data pipeline
+Data visualization	Data	data visualisation
+Tableau	Data	-
+Power BI	Data	powerbi|microsoft power bi
+Excel	Data	microsoft excel|ms excel
+Looker	Data	looker studio
+Statistics	Data	statistical analysis|statistical modeling|statistical modelling
+A/B testing	Data	ab testing|a/b tests
+Data analysis	Data	data analytics
+Pandas	Data	-
+NumPy	Data	num py
+Matplotlib	Data	-
+Seaborn	Data	-
+SciPy	Data	-
+Jupyter	Data	jupyter notebooks|jupyter notebook
+Machine learning	AI & ML	ml|machine-learning
+Artificial intelligence	AI & ML	ai
+Deep learning	AI & ML	deep-learning
+Natural language processing	AI & ML	nlp
+Computer vision	AI & ML	-
+Generative AI	AI & ML	genai|gen ai|generative artificial intelligence
+Large language models	AI & ML	llms|llm|large language model
+Transformers	AI & ML	transformer models|transformer architecture
+RAG	AI & ML	retrieval-augmented generation|retrieval augmented generation
+Prompt engineering	AI & ML	-
+LangChain	AI & ML	-
+Hugging Face	AI & ML	huggingface
+TensorFlow	AI & ML	tensor flow
+PyTorch	AI & ML	py torch
+Keras	AI & ML	-
+scikit-learn	AI & ML	sklearn|scikit learn|scikitlearn
+OpenCV	AI & ML	-
+XGBoost	AI & ML	-
+MLflow	AI & ML	-
+MLOps	AI & ML	-
+Neural networks	AI & ML	neural network
+Reinforcement learning	AI & ML	-
+Feature engineering	AI & ML	-
+Model evaluation	AI & ML	-
+Embeddings	AI & ML	word embeddings|sentence embeddings|vector embeddings
+Vector databases	AI & ML	vector database
+ONNX	AI & ML	onnx runtime
+Sentiment analysis	AI & ML	-
+Regression	AI & ML	linear regression|logistic regression
+Classification	AI & ML	-
+Clustering	AI & ML	-
+AWS	Cloud & DevOps	amazon web services
+Azure	Cloud & DevOps	microsoft azure
+Google Cloud	Cloud & DevOps	gcp|google cloud platform
+Docker	Cloud & DevOps	docker containers
+Kubernetes	Cloud & DevOps	k8s
+Terraform	Cloud & DevOps	-
+Ansible	Cloud & DevOps	-
+Jenkins	Cloud & DevOps	-
+CI/CD	Cloud & DevOps	cicd|ci cd|ci-cd|continuous integration and continuous delivery|continuous integration|continuous deployment
+GitHub Actions	Cloud & DevOps	github action
+GitLab CI	Cloud & DevOps	gitlab ci/cd
+Linux	Cloud & DevOps	-
+Unix	Cloud & DevOps	-
+Nginx	Cloud & DevOps	-
+Helm	Cloud & DevOps	-
+Amazon S3	Cloud & DevOps	aws s3|s3
+AWS Lambda	Cloud & DevOps	amazon lambda
+Amazon EC2	Cloud & DevOps	aws ec2|ec2
+CloudFormation	Cloud & DevOps	aws cloudformation
+Prometheus	Cloud & DevOps	-
+Grafana	Cloud & DevOps	-
+Serverless	Cloud & DevOps	serverless computing
+RabbitMQ	Cloud & DevOps	-
+Apache Flink	Cloud & DevOps	flink
+Infrastructure as code	Cloud & DevOps	iac
+DevOps	Cloud & DevOps	-
+Git	Engineering	git version control
+GitHub	Engineering	-
+GitLab	Engineering	-
+Bitbucket	Engineering	-
+Agile	Engineering	agile methodologies
+Scrum	Engineering	-
+Jira	Engineering	-
+Unit testing	Engineering	unit tests|unit test
+Integration testing	Engineering	integration tests
+Test-driven development	Engineering	tdd|test driven development
+End-to-end testing	Engineering	e2e testing|end to end testing
+Jest	Engineering	-
+Vitest	Engineering	-
+Playwright	Engineering	-
+Cypress	Engineering	-
+Pytest	Engineering	-
+Selenium	Engineering	-
+JUnit	Engineering	-
+Postman	Engineering	-
+Object-oriented programming	Engineering	oop|object oriented programming
+Data structures	Engineering	-
+Algorithms	Engineering	-
+System design	Engineering	systems design
+Distributed systems	Engineering	-
+Design patterns	Engineering	-
+Code review	Engineering	code reviews
+Technical writing	Engineering	technical documentation
+Networking	Engineering	computer networks
+Cybersecurity	Engineering	cyber security|information security
+Embedded systems	Engineering	-
+Unity	Engineering	unity3d
+Unreal Engine	Engineering	-
+Multithreading	Engineering	concurrency
+CMake	Engineering	-
+Maven	Engineering	-
+Gradle	Engineering	-
+Linux administration	Engineering	-
+Bash automation	Engineering	shell automation
