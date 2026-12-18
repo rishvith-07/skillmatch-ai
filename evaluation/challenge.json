@@ -1,0 +1,220 @@
+[
+  {
+    "id": "analytics-engineering",
+    "text": "I maintain a semantic layer in dbt and Snowflake. Built Looker dashboards that explain changes in sales and retention, replacing manual spreadsheets. Forecast with SQL, R and tidyverse. Our warehouse refreshes run on Dagster.",
+    "skills": [
+      "dbt",
+      "Snowflake",
+      "Looker",
+      "SQL",
+      "R",
+      "tidyverse",
+      "Dagster"
+    ],
+    "relevance": {
+      "bi": 3,
+      "data": 3,
+      "ml": 1
+    }
+  },
+  {
+    "id": "polyglot",
+    "text": "Migrated the billing endpoint from Java and Spring Boot to Go, serving JSON over HTTP. Maintained Postgres partitions with SQL migrations and RabbitMQ workers. Service-level alerts came from Grafana. Used Testcontainers for integration tests.",
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "Go",
+      "PostgreSQL",
+      "SQL",
+      "RabbitMQ",
+      "Grafana",
+      "Testcontainers",
+      "Integration testing"
+    ],
+    "relevance": {
+      "api": 3,
+      "platform": 2,
+      "full": 1,
+      "data": 1,
+      "qa": 1
+    }
+  },
+  {
+    "id": "release",
+    "text": "Maintained nightly device builds in Gradle. Wrote Kotlin UI checks on Android using Espresso and Appium. Read build failures in Jenkins, tracked changes in Git and reproduced payment regressions across handsets. Wrote a few Java fixes.",
+    "skills": [
+      "Gradle",
+      "Kotlin",
+      "Android",
+      "Espresso",
+      "Appium",
+      "Jenkins",
+      "Git",
+      "Java"
+    ],
+    "relevance": {
+      "mobile": 3,
+      "qa": 3,
+      "platform": 1,
+      "embedded": 1
+    }
+  },
+  {
+    "id": "systems-ops",
+    "text": "Cross-compiled ARM Cortex-M drivers using C++17 and Zephyr RTOS. Lab work included I2C, UART and a Python rig for power tests. Operated Linux build hosts. No cloud deployment experience.",
+    "skills": [
+      "ARM Cortex-M",
+      "C++",
+      "Zephyr RTOS",
+      "I2C",
+      "UART",
+      "Python",
+      "Linux"
+    ],
+    "relevance": {
+      "embedded": 3,
+      "qa": 1,
+      "platform": 1
+    }
+  },
+  {
+    "id": "accessible-web",
+    "text": "Facilitated accessibility checks with screen-reader users. Turned wireframes into a responsive client portal with Vue.js, CSS and TypeScript. Maintained a design system and workshops for designers in Figma. Configured browser checks in Playwright.",
+    "skills": [
+      "Accessibility",
+      "Vue.js",
+      "CSS",
+      "TypeScript",
+      "Design systems",
+      "Figma",
+      "Playwright"
+    ],
+    "relevance": {
+      "design": 3,
+      "web": 3,
+      "qa": 2,
+      "full": 1
+    }
+  },
+  {
+    "id": "vision",
+    "text": "Computer vision for microscopy. Benchmarked segmentation in PyTorch against classical methods from OpenCV. Processed images in NumPy and Python. Maintained training runs and validation tables in Weights & Biases. No language modeling work.",
+    "skills": [
+      "Computer vision",
+      "PyTorch",
+      "OpenCV",
+      "NumPy",
+      "Python",
+      "Weights & Biases"
+    ],
+    "relevance": {
+      "ml": 3,
+      "nlp": 1,
+      "data": 1
+    }
+  },
+  {
+    "id": "search-infra",
+    "text": "Built a hybrid text retrieval service over a technical archive. Indexed dense vectors in FAISS and implemented BM25 reranking. Embedded questions with a pretrained sentence encoder. Wrapped the service in FastAPI, added Redis and served it on Azure.",
+    "skills": [
+      "FAISS",
+      "BM25",
+      "FastAPI",
+      "Redis",
+      "Azure"
+    ],
+    "relevance": {
+      "nlp": 3,
+      "api": 3,
+      "ml": 2,
+      "platform": 1
+    }
+  },
+  {
+    "id": "distributed-data",
+    "text": "Used Java and Apache Flink to reconcile live event streams. Migrated processing jobs onto Kubernetes. Managed Kafka consumer groups and tuned retention rules. Queried results using SQL. Operated queue dashboards in Grafana.",
+    "skills": [
+      "Java",
+      "Apache Flink",
+      "Kubernetes",
+      "Kafka",
+      "SQL",
+      "Grafana"
+    ],
+    "relevance": {
+      "data": 3,
+      "platform": 2,
+      "api": 2,
+      "bi": 1
+    }
+  },
+  {
+    "id": "transfer",
+    "text": "Prototyped an offline field survey tool for Android and iOS in Flutter using Dart. Published form responses with a JSON client and synchronized drafts to SQLite. Worked in Git and maintained interaction snapshots. I am new to Kotlin.",
+    "skills": [
+      "Android",
+      "iOS",
+      "Flutter",
+      "Dart",
+      "SQLite",
+      "Git"
+    ],
+    "relevance": {
+      "mobile": 3,
+      "full": 1,
+      "qa": 1,
+      "web": 1
+    }
+  },
+  {
+    "id": "automation-scope",
+    "text": "I maintain a Python test harness for API contract checks. Authored pytest fixtures and exercised REST APIs using Postman. Configured release workflows in GitHub Actions. Reviewed changes in Git and documented flaky tests. No hands-on experience with React, Cypress or Playwright.",
+    "skills": [
+      "Python",
+      "Pytest",
+      "REST APIs",
+      "Postman",
+      "GitHub Actions",
+      "Git"
+    ],
+    "relevance": {
+      "qa": 3,
+      "api": 2,
+      "platform": 1
+    }
+  },
+  {
+    "id": "bi-platform",
+    "text": "Coordinated weekly performance reports for regional managers. Modeled inventory totals in Power Query, created DAX measures and taught analysts to use Power BI. Migrated spreadsheets from Excel. Our data team, not me, maintains the Airflow cluster.",
+    "skills": [
+      "Power Query",
+      "DAX",
+      "Power BI",
+      "Excel"
+    ],
+    "relevance": {
+      "bi": 3,
+      "data": 1
+    }
+  },
+  {
+    "id": "legacy-ui",
+    "text": "Maintained checkout pages in vanilla JS. Replaced Ajax requests and added unit tests with Mocha. Wrote CSS and HTML to match wireframes, later moving part of the store to React. Added Node.js endpoints on a small side project.",
+    "skills": [
+      "JavaScript",
+      "Ajax",
+      "Unit testing",
+      "Mocha",
+      "CSS",
+      "HTML",
+      "React",
+      "Node.js"
+    ],
+    "relevance": {
+      "web": 3,
+      "full": 2,
+      "qa": 2,
+      "design": 1
+    }
+  }
+]

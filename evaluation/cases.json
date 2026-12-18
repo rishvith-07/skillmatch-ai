@@ -1,0 +1,379 @@
+{
+  "jobs": {
+    "web": "Frontend developer. Build accessible customer interfaces and responsive designs. Required: React, TypeScript, CSS, HTML and Git.\nPreferred: Figma and Jest.",
+    "full": "Full-stack product engineer. Deliver web features across the browser and server. Must have React, Node.js, TypeScript, PostgreSQL and REST APIs.\nBonus: Docker and Git.",
+    "api": "Backend software engineer. Implement and test order processing services. Required: Python, FastAPI, SQL, PostgreSQL, REST APIs and Docker.\nPreferred: Redis.",
+    "platform": "Platform engineer. Operate production services and automate deployments. Must have Linux, AWS, Docker, Kubernetes and Terraform.\nNice to have: CI/CD, Python and Prometheus.",
+    "data": "Data engineer. Build batch data pipelines and transform warehouse tables. Required: Python, SQL, Spark, Airflow and ETL.\nPreferred: AWS and Kafka.",
+    "bi": "Business intelligence analyst. Design reports on revenue and customer behavior. Requirements: SQL, Excel, Tableau and statistics.\nPreferred: Python and Power BI.",
+    "ml": "Machine learning engineer. Evaluate prediction models on structured data. Required: Python, scikit-learn, Pandas, feature engineering and model evaluation.\nPreferred: MLflow, Docker and SQL.",
+    "nlp": "Language AI developer. Build retrieval for support questions and evaluate text representations. Required: Python, NLP, PyTorch, embeddings and Transformers.\nPreferred: RAG and Hugging Face.",
+    "qa": "Test automation engineer. Reproduce bugs, write browser regression suites and automate releases. Required: JavaScript, Playwright, Git and CI/CD.\nPreferred: TypeScript and Cypress.",
+    "mobile": "Android app developer. Ship offline mobile products. Required: Kotlin, Android, Jetpack Compose, REST APIs and Git.\nPreferred: Java.",
+    "embedded": "Embedded firmware developer. Program low-power sensor boards and implement hardware drivers. Required: C, C++, embedded systems and Linux.\nPreferred: Python and Git.",
+    "design": "Product designer. Interview customers, create wireframes and prototype design systems. Required: UX design, UI design, accessibility and Figma.\nPreferred: HTML and CSS."
+  },
+  "cases": [
+    {
+      "id": "web",
+      "text": "Built customer-facing, accessible pages with ReactJS, TS, HTML5 and CSS3. Reviewed Git changes and authored Jest tests with the design team.",
+      "skills": [
+        "React",
+        "TypeScript",
+        "HTML",
+        "CSS",
+        "Git",
+        "Jest"
+      ],
+      "relevance": {
+        "web": 3,
+        "full": 2,
+        "qa": 1,
+        "design": 1
+      }
+    },
+    {
+      "id": "aliases",
+      "text": "Shipped a store from browser to server in React.js, NodeJS and Typescript. Designed RESTful APIs with Postgres. Docker containers and Git version control.",
+      "skills": [
+        "React",
+        "Node.js",
+        "TypeScript",
+        "REST APIs",
+        "PostgreSQL",
+        "Docker",
+        "Git"
+      ],
+      "relevance": {
+        "full": 3,
+        "api": 2,
+        "web": 2,
+        "platform": 1
+      }
+    },
+    {
+      "id": "backend",
+      "text": "Developed Python order services with Fast API and Redis, wrote SQL for PostgreSQL and packaged apps using Docker. Designed REST services.",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "Redis",
+        "SQL",
+        "PostgreSQL",
+        "Docker",
+        "REST APIs"
+      ],
+      "relevance": {
+        "api": 3,
+        "full": 2,
+        "platform": 1,
+        "data": 1
+      }
+    },
+    {
+      "id": "infra",
+      "text": "Automated service releases on Amazon Web Services using Terraform, K8s and Docker. On-call Linux administrator. Monitored uptime with Prometheus and CI/CD checks.",
+      "skills": [
+        "AWS",
+        "Terraform",
+        "Kubernetes",
+        "Docker",
+        "Linux",
+        "Prometheus",
+        "CI/CD"
+      ],
+      "relevance": {
+        "platform": 3,
+        "api": 1,
+        "data": 1,
+        "qa": 1
+      }
+    },
+    {
+      "id": "etl",
+      "text": "Built an ETL workflow using PySpark and Apache Airflow. Rewrote slow SQL and Python transforms. Streamed messages through Kafka into cloud storage on AWS.",
+      "skills": [
+        "ETL",
+        "Spark",
+        "Airflow",
+        "SQL",
+        "Python",
+        "Kafka",
+        "AWS"
+      ],
+      "relevance": {
+        "data": 3,
+        "bi": 2,
+        "ml": 1,
+        "platform": 1,
+        "api": 1
+      }
+    },
+    {
+      "id": "business",
+      "text": "Reported monthly revenue with Excel pivot tables, Tableau, PowerBI and SQL. Applied statistical analysis to sales data. No experience with Python or Spark.",
+      "skills": [
+        "Excel",
+        "Tableau",
+        "Power BI",
+        "SQL",
+        "Statistics"
+      ],
+      "relevance": {
+        "bi": 3,
+        "data": 1,
+        "ml": 1
+      }
+    },
+    {
+      "id": "model",
+      "text": "Prediction work: used sklearn, Python and pandas for feature engineering, model evaluation and regression. Tracked experiments with MLflow. Published query results with SQL.",
+      "skills": [
+        "scikit-learn",
+        "Python",
+        "Pandas",
+        "Feature engineering",
+        "Model evaluation",
+        "Regression",
+        "MLflow",
+        "SQL"
+      ],
+      "relevance": {
+        "ml": 3,
+        "bi": 2,
+        "nlp": 1,
+        "data": 1
+      }
+    },
+    {
+      "id": "search",
+      "text": "NLP experiments used Transformers in PyTorch. Trained a help center retrieval prototype using sentence embeddings and Python. Evaluated RAG with HuggingFace examples.",
+      "skills": [
+        "Natural language processing",
+        "Transformers",
+        "PyTorch",
+        "Embeddings",
+        "Python",
+        "RAG",
+        "Hugging Face"
+      ],
+      "relevance": {
+        "nlp": 3,
+        "ml": 2,
+        "api": 1
+      }
+    },
+    {
+      "id": "testing",
+      "text": "Automated checkout tests in JavaScript with Playwright and Cypress. Added the suite to CI/CD. Reproduced bugs and reviewed git changes in TypeScript.",
+      "skills": [
+        "JavaScript",
+        "Playwright",
+        "Cypress",
+        "CI/CD",
+        "Git",
+        "TypeScript"
+      ],
+      "relevance": {
+        "qa": 3,
+        "web": 2,
+        "full": 1
+      }
+    },
+    {
+      "id": "phone",
+      "text": "Delivered an offline Android app in Kotlin and Java. Wrote Jetpack Compose screens integrated with REST APIs. Used Git to review changes.",
+      "skills": [
+        "Android",
+        "Kotlin",
+        "Java",
+        "Jetpack Compose",
+        "REST APIs",
+        "Git"
+      ],
+      "relevance": {
+        "mobile": 3,
+        "web": 1,
+        "full": 1,
+        "embedded": 1
+      }
+    },
+    {
+      "id": "systems",
+      "text": "Programmed sensor drivers for embedded systems using C and C++. Debugged board firmware in Linux. Used Python for test scripts.",
+      "skills": [
+        "Embedded systems",
+        "C",
+        "C++",
+        "Linux",
+        "Python"
+      ],
+      "relevance": {
+        "embedded": 3,
+        "platform": 1,
+        "mobile": 1,
+        "qa": 1
+      }
+    },
+    {
+      "id": "designer",
+      "text": "Designed wireframes and tested interactive prototypes in Figma. Led UI design and UX design, accessibility reviews and customer interviews. HTML and CSS mockups.",
+      "skills": [
+        "Figma",
+        "UI design",
+        "UX design",
+        "Accessibility",
+        "HTML",
+        "CSS"
+      ],
+      "relevance": {
+        "design": 3,
+        "web": 2,
+        "mobile": 1
+      }
+    },
+    {
+      "id": "format",
+      "text": "SKILLS:\r\n• React.js | TypeScript | CSS\r\n• git, HTML5\r\nPROJECTS:\r\nDeveloped page components and accessible prototypes in Figma. Never used Node.js.",
+      "skills": [
+        "React",
+        "TypeScript",
+        "CSS",
+        "Git",
+        "HTML",
+        "Figma"
+      ],
+      "relevance": {
+        "web": 3,
+        "design": 2,
+        "full": 1,
+        "qa": 1
+      }
+    },
+    {
+      "id": "negation",
+      "text": "Built customer reports in Excel and Tableau. I have no experience with Python, Pandas, SQL, Power BI, scikit-learn or machine learning. Summarized monthly results.",
+      "skills": [
+        "Excel",
+        "Tableau"
+      ],
+      "relevance": {
+        "bi": 2,
+        "design": 1,
+        "data": 1
+      }
+    },
+    {
+      "id": "missing-mandatory",
+      "text": "Supported database-backed applications. Built server endpoints in Python with Flask, SQLite and REST APIs. Wrote SQL imports for customers. No FastAPI or Docker.",
+      "skills": [
+        "Python",
+        "Flask",
+        "SQLite",
+        "REST APIs",
+        "SQL"
+      ],
+      "relevance": {
+        "api": 2,
+        "data": 2,
+        "full": 1,
+        "bi": 1
+      }
+    },
+    {
+      "id": "paraphrase",
+      "text": "Kept cloud applications running by scheduling containers across a fleet of servers. Codified infrastructure changes and automated software delivery. Operated Unix systems. Collected uptime metrics and rotated incident duty.",
+      "skills": [
+        "Unix"
+      ],
+      "relevance": {
+        "platform": 3,
+        "api": 1,
+        "qa": 1,
+        "embedded": 1
+      }
+    },
+    {
+      "id": "keyword-stuffing",
+      "text": "Skills: React React React React CSS CSS TypeScript HTML Git Figma Jest. React React React.\nExperience\nBuilt data pipelines using Spark and Airflow with SQL, Python and Kafka. Operated nightly ETL jobs.",
+      "skills": [
+        "React",
+        "CSS",
+        "TypeScript",
+        "HTML",
+        "Git",
+        "Figma",
+        "Jest",
+        "Data pipelines",
+        "Spark",
+        "Airflow",
+        "SQL",
+        "Python",
+        "Kafka",
+        "ETL"
+      ],
+      "relevance": {
+        "data": 3,
+        "bi": 1,
+        "web": 1,
+        "full": 1,
+        "ml": 1
+      }
+    },
+    {
+      "id": "overlap",
+      "text": "Created a classification service using Python, PyTorch and scikit-learn. Implemented FastAPI routes, PostgreSQL queries and Docker images. Evaluated support text categorization.",
+      "skills": [
+        "Classification",
+        "Python",
+        "PyTorch",
+        "scikit-learn",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "relevance": {
+        "ml": 3,
+        "api": 3,
+        "nlp": 2,
+        "full": 1,
+        "data": 1
+      }
+    },
+    {
+      "id": "similar-roles",
+      "text": "Implemented firmware for connected devices in C++ and C, validated drivers with Linux. Developed an Android utility in Kotlin for field tests. Used Git.",
+      "skills": [
+        "C++",
+        "C",
+        "Linux",
+        "Android",
+        "Kotlin",
+        "Git"
+      ],
+      "relevance": {
+        "embedded": 3,
+        "mobile": 2,
+        "qa": 1,
+        "platform": 1
+      }
+    },
+    {
+      "id": "long",
+      "text": "Projects\nDesigned accessible settings screens and customer checkout flows in Figma. Built a reusable design system for web products. Led user research, UI design, UX design and accessibility tests.",
+      "skills": [
+        "Figma",
+        "Design systems",
+        "UI design",
+        "UX design",
+        "Accessibility"
+      ],
+      "relevance": {
+        "design": 3,
+        "web": 1,
+        "mobile": 1
+      },
+      "background_repeats": 38
+    }
+  ]
+}
