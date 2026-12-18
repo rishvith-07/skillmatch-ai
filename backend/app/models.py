@@ -79,3 +79,30 @@ class Analysis(Base):
     created_at: Mapped[int] = mapped_column(BigInteger, default=lambda: time.time_ns() // 1_000_000)
     score: Mapped[float]
     result: Mapped[dict] = mapped_column(JSON)
+    bookmark: Mapped["Favorite | None"] = relationship(lazy="selectin", passive_deletes="all")
+    steps: Mapped[list["RoadmapStep"]] = relationship(passive_deletes="all")
+
+
+class Preferences(Base):
+    __tablename__ = "preferences"
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    appearance: Mapped[str | None] = mapped_column(String(10))
+    onboarding_dismissed: Mapped[bool] = mapped_column(default=False)
+
+
+class Favorite(Base):
+    __tablename__ = "favorites"
+    analysis_id: Mapped[str] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), primary_key=True
+    )
+
+
+class RoadmapStep(Base):
+    __tablename__ = "roadmap_steps"
+    analysis_id: Mapped[str] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), primary_key=True
+    )
+    skill: Mapped[str] = mapped_column(String(120), primary_key=True)
+    completed: Mapped[bool] = mapped_column(default=False)

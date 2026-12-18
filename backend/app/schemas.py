@@ -50,6 +50,7 @@ class Record(BaseModel):
     role: str
     company: str
     score: float
+    favorite: bool = False
 
 
 class Summary(Record):
@@ -76,7 +77,8 @@ class Dashboard(BaseModel):
     average: float | None
     best: float | None
     recent: list[Summary]
-    trend: list[Record]
+    trend: list[Summary]
+    favorites: int
     matched: list[SkillCount]
     missing: list[SkillCount]
     sample_size: int

@@ -50,7 +50,13 @@ def test_v1_upgrade_twice(tmp_path):
     upgrade(engine)
     upgrade(engine)
     with engine.connect() as conn:
-        assert {"provider_identities", "google_challenges"} <= set(inspect(conn).get_table_names())
+        assert {
+            "provider_identities",
+            "google_challenges",
+            "preferences",
+            "favorites",
+            "roadmap_steps",
+        } <= set(inspect(conn).get_table_names())
         assert [conn.execute(select(t)).all() for t in tables] == before
         if engine.dialect.name == "sqlite":
             assert not conn.exec_driver_sql("PRAGMA foreign_key_check").all()
@@ -101,7 +107,34 @@ def test_https_account_and_report():
         assert client.get("/api/dashboard").json()["average"] == analysis.json()["score"]
         path = "/api/analyses/" + analysis.json()["id"]
         assert client.get(path + "/report").content.startswith(b"%PDF-")
+        assert client.patch(path + "/favorite", json={"favorite": True}).is_success
+        assert client.get("/api/analyses?favorites_only=true").json()["total"] == 1
+        assert (
+            client.patch("/api/preferences", json={"appearance": "light"}).json()["appearance"]
+            == "light"
+        )
         assert client.delete(path).status_code == 204
+        body = {
+            **data,
+            "job": {
+                "role": "Data Engineer",
+                "description": "Python and Kafka are required skills.",
+            },
+        }
+        transient = client.post("/api/guest/analyses", json=body).json()
+        payload = {**transient, "account_id": signup.json()["id"], "confirm": True}
+        saved = client.post("/api/guest/save", json=payload)
+        assert saved.status_code == 201
+        report = "/api/analyses/" + saved.json()["id"]
+        assert (
+            client.patch(
+                report + "/roadmap", json={"skill": "Kafka", "completed": True}
+            ).status_code
+            == 204
+        )
+        assert client.get("/api/roadmap").json()[0]["completed"]
+        assert client.delete(report).status_code == 204
+        assert client.get("/api/roadmap").json() == []
         assert client.get("/api/analyses").json()["total"] == 0
         assert client.post("/api/auth/logout", json={}).status_code == 204
         assert client.get("/api/profile").status_code == 401

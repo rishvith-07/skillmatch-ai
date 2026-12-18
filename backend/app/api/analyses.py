@@ -39,6 +39,7 @@ def summary(row: Analysis) -> Summary:
         role=row.role,
         company=row.company,
         score=row.score,
+        favorite=row.bookmark is not None,
         matched=matches,
         missing=len(skills) - matches,
     )
@@ -46,7 +47,12 @@ def summary(row: Analysis) -> Summary:
 
 def saved(row: Analysis) -> Saved:
     return Saved(
-        id=row.id, created_at=row.created_at, role=row.role, company=row.company, **row.result
+        id=row.id,
+        created_at=row.created_at,
+        role=row.role,
+        company=row.company,
+        favorite=row.bookmark is not None,
+        **row.result,
     )
 
 
@@ -118,12 +124,15 @@ def history(
     user: Account,
     db: Db,
     q: Annotated[str, Query(max_length=100)] = "",
+    favorites_only: bool = False,
     sort: Literal["newest", "oldest", "highest", "lowest"] = "newest",
     band: Literal["all", "strong", "partial", "limited"] = "all",
     page: Annotated[int, Query(ge=1, le=100000)] = 1,
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> History:
     conditions = [Analysis.user_id == user.id]
+    if favorites_only:
+        conditions.append(Analysis.bookmark.has())
     if q.strip():
         conditions.append(
             or_(
@@ -183,6 +192,7 @@ def dashboard(user: Account, db: Db) -> Dashboard:
         trend=[summary(row) for row in reversed(rows[:12])],
         matched=top(True),
         missing=top(False),
+        favorites=db.scalar(select(func.count(Analysis.id)).where(mine, Analysis.bookmark.has())),
         sample_size=len(rows),
     )
 
