@@ -78,7 +78,9 @@ function Provider({ client, onSuccess, linkPassword, onBusy }: Props & { client:
       })
       // GIS may return a zero-height frame on an unregistered origin.
       renderTimer = window.setTimeout(() => {
-        if (active && !verifying && parent.getBoundingClientRect().height < 20) {
+        // A rejected GIS frame may be collapsed inside a 40px placeholder.
+        const control = parent.querySelector('iframe') ?? parent.querySelector('button, [role="button"]')
+        if (active && !verifying && (!control || control.getBoundingClientRect().height < 20)) {
           fail(
             new Error(
               window.location.hostname === '127.0.0.1'

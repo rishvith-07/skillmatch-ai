@@ -100,6 +100,8 @@ test('guest evidence, model comparison and checklist never create account record
   )
   await page.getByRole('link', { name: 'Compare models' }).click()
   await expect(page.locator('.personal-scores')).toContainText('MiniLM')
+  await page.getByRole('button', { name: /MiniLM/ }).click()
+  await expect(page.locator('.interpretation')).toContainText('384 numbers')
   await page.getByRole('link', { name: 'Full report' }).click()
   await expect(page.getByRole('checkbox', { name: 'Practice GraphQL' })).toHaveAttribute(
     'aria-checked',
@@ -107,4 +109,44 @@ test('guest evidence, model comparison and checklist never create account record
   )
   expect((await page.request.get('/api/roadmap')).status()).toBe(401)
   expect((await page.request.get('/api/analyses')).status()).toBe(401)
+})
+
+test('guest validation, busy state, retry and expiration on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install()
+  await page.goto('/guest/analyze')
+  const submit = page.getByRole('button', { name: 'Analyze match' })
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Use a sample' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(
+    '**/api/guest/analyses',
+    async (route) => {
+      await pending
+      await route.fulfill({ status: 429, json: { detail: 'Please try again shortly.' } })
+    },
+    { times: 1 },
+  )
+  await submit.focus()
+  await page.keyboard.press('Enter')
+  try {
+    await expect(page.locator('.analysis-composer')).toHaveAttribute('aria-busy', 'true')
+    await expect(page.getByRole('button', { name: 'Analyzing match…' })).toBeDisabled()
+    await expect(page.locator('.processing-note')).toContainText('Calculating coverage')
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('alert')).toHaveText('Please try again shortly.')
+  await expect(page.getByLabel('Resume text', { exact: true })).toHaveValue(/Maya Chen/)
+  await submit.click()
+  await expect(page.locator('.skill-overview')).toBeVisible()
+  await page.clock.fastForward(3601000)
+  await expect(page.getByText('Guest result unavailable')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Export PDF' })).toHaveCount(0)
 })

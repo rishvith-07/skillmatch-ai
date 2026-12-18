@@ -7,6 +7,9 @@
   text-align: center;
   padding: 80px 0 62px;
 }
+.method-intro .eyebrow {
+  justify-content: center;
+}
 .method-intro h1 {
   font-size: clamp(40px, 5vw, 66px);
   letter-spacing: -0.055em;

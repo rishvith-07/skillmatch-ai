@@ -4,6 +4,11 @@
   gap: 20px;
   align-items: center;
 }
+.progress-head + div .switcher button {
+  white-space: nowrap;
+  flex: 1 0 auto;
+  min-height: 40px;
+}
 .path-section h2 {
   display: flex;
   align-items: center;

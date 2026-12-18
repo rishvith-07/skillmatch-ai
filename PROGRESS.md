@@ -10,7 +10,7 @@ V1 baseline [771a4fc](https://github.com/rishvith-07/skillmatch-ai/commit/771a4f
 - [x] 06 Dashboard and resume workspace
 - [x] 07 Results, roadmap and comparison
 - [x] 08 History, settings, methodology and responsive interactions
-- [ ] 09 Regression, accessibility, visual review and performance
+- [x] 09 Regression, accessibility, visual review and performance
 - [ ] 10 Documentation, GitHub checks and delivery
 
-Windows and Chrome checks passed across 180 light and dark views. Guest comparisons retain the original input order. Google account selection remains a manual check on localhost.
+Chrome covered 180 responsive views and 36 axe checks. The complete Google callback, link and session workflow passed with controlled signatures. A live Google user must still choose an account.

@@ -31,7 +31,7 @@ export function BookmarkButton({ item, compact = false }: { item: Entry; compact
       ) : (
         <Bookmark size={17} fill={item.favorite ? 'currentColor' : 'none'} />
       )}
-      {!compact && (item.favorite ? 'Favorited' : 'Favorite')}
+      {!compact && <span>{item.favorite ? 'Favorited' : 'Favorite'}</span>}
     </button>
   )
 }

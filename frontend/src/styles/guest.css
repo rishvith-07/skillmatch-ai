@@ -101,3 +101,16 @@
     padding-inline: 8px;
   }
 }
+
+.guest-limits button {
+  min-height: 36px;
+}
+@media (max-width: 600px) {
+  .guest-limits {
+    margin-block: 16px 18px;
+    gap: 2px;
+  }
+  .guest-space .control {
+    font-size: 16px;
+  }
+}

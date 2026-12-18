@@ -812,3 +812,21 @@
     min-height: 38px;
   }
 }
+
+@media (max-width: 520px) {
+  .heading-actions .bookmark.btn {
+    width: 42px;
+    padding: 0;
+  }
+  .heading-actions .bookmark span {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .heading-actions:has(.bookmark) {
+    gap: 6px;
+  }
+  .heading-actions:has(.bookmark) .btn:not(.bookmark) {
+    padding-inline: 8px;
+  }
+}

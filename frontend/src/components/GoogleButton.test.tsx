@@ -44,6 +44,7 @@ afterEach(() => {
   cleanup()
   delete window.google
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 test('no client ID means no provider request or pretend sign-in action', () => {
@@ -76,5 +77,23 @@ test('a dismissed provider does not create a session', async () => {
   await screen.findByText('Controlled provider')
   act(() => getCallback()({}))
   expect(await screen.findByRole('alert')).toBeTruthy()
+  expect(onSuccess).not.toHaveBeenCalled()
+})
+
+test('a collapsed provider iframe shows recovery even inside a full-height container', async () => {
+  vi.useFakeTimers()
+  const { onSuccess } = setup()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(50)
+  })
+  const mount = document.querySelector('.google-target')!
+  const full = new DOMRect(0, 0, 320, 40)
+  vi.spyOn(mount, 'getBoundingClientRect').mockReturnValue(full)
+  mount.replaceChildren(document.createElement('iframe'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(8000)
+  })
+  expect(screen.getByRole('alert').textContent).toContain('couldn’t display')
+  expect(screen.getByRole('button', { name: 'Try Google again' })).toBeTruthy()
   expect(onSuccess).not.toHaveBeenCalled()
 })
